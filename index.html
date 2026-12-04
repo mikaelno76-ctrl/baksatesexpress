@@ -889,9 +889,9 @@
     // =========================================================================
     const SUPABASE_URL = "https://ydmfcogwrhcbvooinftu.supabase.co";
     const WORKER_URL = "https://relationspiloten.mikaelno76.workers.dev";
-    const FULL_APP_URL = (window.location.origin && window.location.origin.indexOf("http") === 0)
-      ? window.location.origin
-      : "https://relationspiloten.pages.dev";
+    // Fast adress: när sidan körs från GitHub Pages är window.location.origin
+    // github.io och inte Relationspiloten, så länken får inte hämtas därifrån.
+    const FULL_APP_URL = "https://relationspiloten.pages.dev";
 
     document.addEventListener("DOMContentLoaded", () => {
       const urlInp = document.getElementById("rp-full-url-input");
