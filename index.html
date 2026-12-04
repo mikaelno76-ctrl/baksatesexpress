@@ -601,6 +601,86 @@
       margin-top: 12px;
     }
 
+    /* FÖRARKOD, SAMTYCKE & MATCHNING */
+    .gate-box {
+      background: #0d1320;
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 4px 0 10px;
+    }
+    .gate-title { font-weight: 800; color: #fde68a; font-size: 1rem; margin-bottom: 2px; }
+    .check-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      margin: 9px 0;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    .check-row input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: #10b981; }
+    .bx-small { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; margin: 6px 0; }
+    .bx-small a, a.bx-link { color: #7dd3fc; }
+    .bx-msg { font-size: 0.85rem; margin-top: 8px; min-height: 1.1em; color: #cbd5e1; }
+    .bx-msg.err { color: #fca5a5; }
+    .bx-msg.ok { color: #6ee7b7; }
+    .match-card {
+      background: #0d1422;
+      border: 1.5px solid #ec4899;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .match-card h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
+    .saved-list {
+      background: #0a0f1a;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 8px 0 10px;
+    }
+    .saved-list div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(148,163,184,0.08); }
+    .saved-list div:last-child { border-bottom: none; }
+    .saved-list span:last-child { color: #fff; font-weight: 700; text-align: right; }
+    .saved-list .nope { color: #6ee7b7; font-weight: 700; }
+    .key-box {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 1.4rem;
+      letter-spacing: 0.12em;
+      text-align: center;
+      background: #020617;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: #fde68a;
+      margin: 8px 0;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+    .m-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-left: 4px solid #ec4899;
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-top: 10px;
+    }
+    .m-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .m-head strong { color: #fff; }
+    .m-score { font-weight: 800; color: #f9a8d4; white-space: nowrap; }
+    .m-arch { font-size: 0.82rem; color: #fde68a; font-style: italic; margin-top: 2px; }
+    .m-bar { height: 6px; border-radius: 4px; background: #1e293b; margin: 7px 0 8px; overflow: hidden; }
+    .m-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ec4899, #f59e0b); }
+    .m-card ul { margin: 0; padding-left: 18px; font-size: 0.86rem; color: #e2e8f0; }
+    .m-card li { margin: 4px 0; }
+    .pool-bar { height: 10px; border-radius: 6px; background: #1e293b; overflow: hidden; margin: 8px 0 4px; }
+    .pool-bar i { display: block; height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); }
+    .btn-danger { background: #2a1215; color: #fca5a5; border: 1px solid #7f1d1d; box-shadow: none; font-weight: 700; }
+
     /* GLOBAL PARTIKEL- & STRÅLE-CANVAS */
     .rp-global-fx-canvas {
       position: fixed;
@@ -633,14 +713,14 @@
       </div>
       <div class="stepper-label-row">
         <span id="stepper-stage-name">Välkommen ombord</span>
-        <span id="stepper-stage-num">3 min • 100% anonymt</span>
+        <span id="stepper-stage-num">3 min • 18+ • kod från föraren</span>
       </div>
     </header>
 
     <!-- STEG 0: VÄLKOMSTSKÄRM I TAXIN -->
     <section id="stage-0" class="stage-view active">
       <div class="card" style="border-top: 3px solid #10b981;">
-        <span class="status-pill">✨ Interaktivt Baksätes-Experiment • Noll lagring</span>
+        <span class="status-pill">✨ Interaktivt Baksätes-Experiment • Inget sparas utan ditt ja</span>
         <h1>Vågar du testa din ofiltrerade magkänsla under resan?</h1>
         <p>
           Glöm tråkiga personlighetsformulär där alla kryssar i att de är ”lyhörda och stresståliga”. På <strong>3 minuter</strong> här i baksätet får du prova en komprimerad raksträcka ur <strong>Relationspiloten</strong>:
@@ -654,9 +734,36 @@
           <div>🎙️🎨 <strong>5. Röst ➔ AI-Målning ➔ Din Baksätes-Profil:</strong> Berätta en kort grej så målar AI:n vad den hörde och ger dig din sammanställning direkt!</div>
         </div>
 
-        <button type="button" class="btn" onclick="window.startStep1Roleplay()">
+        <div class="gate-box">
+          <div class="gate-title">🔑 Fråga föraren om dagens kod</div>
+          <p class="bx-small" style="margin-top:2px;">Baksätes-Express är för vuxna. Föraren säger koden högt, och du skriver in den här.</p>
+          <input type="text" id="bx-driver-code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Koden från föraren" style="margin:6px 0 4px;">
+          <label class="check-row"><input type="checkbox" id="bx-age-ok"> <span>Jag är 18 år eller äldre.</span></label>
+          <label class="check-row"><input type="checkbox" id="bx-ai-ok"> <span>Jag samtycker till att mina svar, svep och det jag berättar skickas till Googles AI (Gemini) för att måla bilden och skriva min profil. Själva Baksätes-Express sparar ingenting om mig, om jag inte i slutet väljer det själv.</span></label>
+          <p class="bx-small"><a href="integritet.html" target="_blank" rel="noopener">Läs integritetstexten</a> om hur allt hanteras.</p>
+          <div id="bx-gate-msg" class="bx-msg"></div>
+        </div>
+
+        <button type="button" id="bx-start-btn" class="btn" onclick="window.bxTryStart()">
           🚀 Starta Baksätes-turen (Steg 1 av 5) ➔
         </button>
+        <button type="button" class="btn btn-secondary" onclick="window.bxOpenMyMatches()">
+          🔐 Har du redan en nyckel? Visa mina matchningar
+        </button>
+      </div>
+    </section>
+
+    <!-- STEG 7: MINA MATCHNINGAR MED PERSONLIG NYCKEL -->
+    <section id="stage-7" class="stage-view">
+      <div class="card" style="border-top: 3px solid #ec4899;">
+        <span class="status-pill" style="background:rgba(236,72,153,0.18); color:#f9a8d4; border-color:#ec4899;">🔐 Mina matchningar</span>
+        <h2>Visa din profil med din nyckel</h2>
+        <p style="font-size:0.86rem;">Skriv nyckeln du fick när du sparade din profil, till exempel <span style="font-family:monospace;">ABCD-EFGH-JKLM</span>. Här kan du se dina matchningar, se exakt vad som finns sparat och radera allt.</p>
+        <input type="text" id="bx-key-input" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="font-family:monospace; letter-spacing:0.08em;">
+        <button type="button" class="btn" onclick="window.bxOpenWithKey()">Visa mina matchningar ➔</button>
+        <div id="bx-key-msg" class="bx-msg"></div>
+        <div id="bx-key-view"></div>
+        <button type="button" class="btn btn-secondary" style="margin-top:14px;" onclick="window.bxBackToStart()">⬅ Tillbaka till start</button>
       </div>
     </section>
 
@@ -835,7 +942,7 @@
         <h2>AI:ns Målning &amp; Din Snabbprofil</h2>
 
         <div class="disclaimer-banner">
-          🎈 <strong>Ta detta med en stor nypa salt och glimten i ögat!</strong> Det här är en lekfull 3-minuters smakbit i taxin (ingen psykologisk diagnos eller vetenskapligt facit). I fullversionen av <strong>Relationspiloten</strong> görs en betydligt djupare profilering över 16–35 rundor där du kan matchas anonymt med andra.
+          🎈 <strong>Ta detta med en stor nypa salt och glimten i ögat!</strong> Det här är en lekfull 3-minuters smakbit i taxin (ingen psykologisk diagnos eller vetenskapligt facit). I fullversionen av <strong>Relationspiloten</strong> görs en betydligt djupare profilering över 16–35 rundor, där du kan matchas med andra utan att visa vem du är förrän du själv vill.
         </div>
 
         <div style="background:#0d121d; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;">
@@ -845,6 +952,9 @@
         </div>
 
         <div id="taxi-profile-output"></div>
+
+        <!-- FRIVILLIG MATCHNING MED ANDRA PASSAGERARE (SAMTYCKE KRÄVS) -->
+        <div id="bx-match-card" class="match-card" style="display:none;"></div>
 
         <!-- DELA / SKICKA TILL SIG SJÄLV ELLER EN VÄN + LÄNK TILL RELATIONSPILOTEN -->
         <div style="background:#0d1422; border:1.5px solid #38bdf8; border-radius:14px; padding:16px; margin-top:16px;">
@@ -1107,7 +1217,8 @@
       "Steg 3/5: Musik-Seismograf",
       "Steg 4/5: Utmanande Konst & Form",
       "Steg 5/5: Berätta ➔ AI-Målning",
-      "Klar: Din Baksätes-Profil!"
+      "Klar: Din Baksätes-Profil!",
+      "Mina matchningar"
     ];
 
     function goToStage(num) {
@@ -1124,7 +1235,8 @@
         seg.className = "stepper-seg" + (i < num ? " done" : (i === num ? " active" : ""));
       }
       document.getElementById("stepper-stage-name").textContent = STAGE_LABELS[num] || "";
-      document.getElementById("stepper-stage-num").textContent = num === 0 ? "3 min • 100% anonymt" : ("Del " + Math.min(num, 5) + " av 5");
+      document.getElementById("stepper-stage-num").textContent =
+        num === 0 ? "3 min • 18+ • kod från föraren" : (num === 7 ? "Med din nyckel" : ("Del " + Math.min(num, 5) + " av 5"));
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     }
 
@@ -1178,6 +1290,8 @@
     let currentRpIdx = 0;
 
     function startStep1Roleplay() {
+      // Turen startar bara efter att förarkoden godkänts av servern (se bxTryStart).
+      if (!bxGateOk) { goToStage(0); return; }
       rpThumbFx.haptic(10);
       currentRpIdx = 0;
       taxiSessionLog.roleplayChoices = [];
@@ -2003,6 +2117,9 @@
         "🔥 Attraktion & puls: " + (res.attractionAndArtInsight || "") + "\n" +
         "💞 Matchnings-gnista: " + (res.dreamMatch || "") + "\n\n" +
         "Prova hela Relationspiloten (eller skicka till någon du är nyfiken på) här:\n" + FULL_APP_URL;
+
+      bxLastArchetype = res.archetypeTitle || "";
+      bxRenderConsent();
     }
 
     // =========================================================================
@@ -2058,9 +2175,492 @@
       seismoSec = 0; seismoTrail = [];
       document.getElementById("taxi-voice-text").value = "";
       document.getElementById("taxi-voice-status").textContent = "";
+      bxResetForNextPassenger();
       goToStage(0);
     }
     window.restartTaxiExpress = restartTaxiExpress;
+
+    // =========================================================================
+    // FÖRARKOD, SAMTYCKE OCH PSEUDONYM MATCHNING (SUPABASE, EU)
+    // -------------------------------------------------------------------------
+    // Integritetsprinciper som koden följer:
+    //  * Förarkoden kontrolleras på servern; samma kod krävs igen när något sparas.
+    //  * Inget sparas utan två aktiva kryss. Röst, fritext och klockslag sparas aldrig.
+    //  * Passageraren får en slumpad nyckel; servern lagrar bara en hash av den.
+    //  * Med nyckeln kan man se allt som är sparat och radera det direkt.
+    //  * Profiler raderas automatiskt efter 30 dagar (daglig städning i databasen).
+    //  * Nya profiler syns för andra först dagen efter, så ingen kan kopplas till en viss resa.
+    // =========================================================================
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Nm6hCgyva38fMMIPcWIBkw_jU3uJ3qY";
+    const BX_KEY_STORE = "bx_personlig_nyckel";
+    let bxGateOk = false;
+    let bxDriverCode = "";
+    let bxLastArchetype = "";
+    let bxUid = 0;
+
+    const BX_COLOR_IDS = { "Rubin": "COLOR_RUBY_SPARK", "Bärnsten": "COLOR_WARM_AMBER", "Salvia": "COLOR_SAGE_CALM", "Nattviol": "COLOR_ELECTRIC_VIOLET" };
+    const BX_COLOR_NAMES = { COLOR_RUBY_SPARK: "Rubin", COLOR_WARM_AMBER: "Bärnsten", COLOR_SAGE_CALM: "Salvia", COLOR_ELECTRIC_VIOLET: "Nattviol" };
+    const BX_FORM_NAMES = { FORM_CIRCLE: "Cirkel", FORM_ORGANIC_WAVE: "Våg", FORM_SPIRAL: "Spiral", FORM_SHARD: "Skärva" };
+    const BX_MOTION_NAMES = { loops: "Cirklar", waves: "Vågor", zigzags: "Skarpa kast", still: "Stilla" };
+
+    async function bxRpc(fn, args) {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+        body: JSON.stringify(args || {})
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    function bxEsc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function bxSetMsg(id, text, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text || "";
+      el.className = "bx-msg" + (kind ? " " + kind : "");
+    }
+
+    function bxStore(action, value) {
+      try {
+        if (action === "get") return window.localStorage.getItem(BX_KEY_STORE) || "";
+        if (action === "set") window.localStorage.setItem(BX_KEY_STORE, value);
+        if (action === "del") window.localStorage.removeItem(BX_KEY_STORE);
+      } catch (e) {}
+      return "";
+    }
+
+    function bxFormatDate(iso) {
+      try {
+        const d = new Date(iso + "T12:00:00");
+        return d.toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
+      } catch (e) { return iso; }
+    }
+
+    // ---------------------------------------------------------------- förarkoden
+    async function bxTryStart() {
+      const code = (document.getElementById("bx-driver-code").value || "").trim();
+      const age = document.getElementById("bx-age-ok").checked;
+      const ai = document.getElementById("bx-ai-ok").checked;
+      if (!code) return bxSetMsg("bx-gate-msg", "Fråga föraren om koden och skriv in den ovanför.", "err");
+      if (!age) return bxSetMsg("bx-gate-msg", "Baksätes-Express är bara för dig som är 18 år eller äldre.", "err");
+      if (!ai) return bxSetMsg("bx-gate-msg", "Utan ditt ja till AI-delen kan vi inte måla din profil. Kryssa i rutan om du vill köra.", "err");
+
+      const btn = document.getElementById("bx-start-btn");
+      btn.disabled = true;
+      bxSetMsg("bx-gate-msg", "Kollar koden…", "");
+      try {
+        const r = await bxRpc("bx_check_code", { p_code: code });
+        if (r && r.ok) {
+          bxGateOk = true;
+          bxDriverCode = code;
+          bxSetMsg("bx-gate-msg", "", "");
+          startStep1Roleplay();
+        } else if (r && r.locked) {
+          bxSetMsg("bx-gate-msg", "För många felaktiga försök just nu. Vänta tio minuter och fråga föraren igen.", "err");
+        } else {
+          rpThumbFx.haptic([20, 40, 20]);
+          bxSetMsg("bx-gate-msg", "Fel kod. Fråga föraren en gång till.", "err");
+        }
+      } catch (e) {
+        bxSetMsg("bx-gate-msg", "Kunde inte kontrollera koden. Kolla att mobilen har nät och försök igen.", "err");
+      }
+      btn.disabled = false;
+    }
+    window.bxTryStart = bxTryStart;
+
+    // ---------------------------------------------------------------- sammanfattning av svaren
+    function bxMode(arr) {
+      const counts = {};
+      let best = null, bestN = 0;
+      arr.forEach(v => {
+        if (!v) return;
+        counts[v] = (counts[v] || 0) + 1;
+        if (counts[v] >= bestN) { bestN = counts[v]; best = v; }
+      });
+      return best;
+    }
+
+    function bxBuildFeatures() {
+      const rc = taxiSessionLog.roleplayChoices || [];
+      if (rc.length < 3) return null;
+      const rp = rc.slice(0, 3).map(c => c.choiceId).join("");
+
+      const m = taxiSessionLog.musicSeismograph || {};
+      const moves = { loops: m.loops || 0, waves: m.waves || 0, zigzags: m.zigzags || 0 };
+      let motion = "still", top = 0;
+      Object.keys(moves).forEach(k => { if (moves[k] > top) { top = moves[k]; motion = k; } });
+
+      let trust = 0, heat = 0, guard = 0;
+      const lat = [];
+      (taxiSessionLog.faceSwipes || []).forEach(s => {
+        const d = s.direction || "";
+        if (/Het Kemi|Farlig Attraktion/.test(d)) heat++;
+        else if (/Varning|Kyla/.test(d)) guard++;
+        else trust++;
+        if (s.latencyMs) lat.push(s.latencyMs);
+      });
+      lat.sort((a, b) => a - b);
+      const median = lat.length ? lat[Math.floor(lat.length / 2)] : 4000;
+
+      const sc = taxiSessionLog.somaticChoices || [];
+      const colorLabel = bxMode(sc.map(c => c.color)) || "Salvia";
+      const formLabel = bxMode(sc.map(c => c.form)) || TAXI_4_FORMS[0].label;
+      const formObj = TAXI_4_FORMS.find(f => f.label === formLabel) || TAXI_4_FORMS[0];
+
+      const warm = Number.isFinite(m.warmPct) ? m.warmPct : 50;
+      const intensity = Number.isFinite(m.meanHeightPct) ? m.meanHeightPct : 50;
+      return {
+        rp: rp,
+        warm: Math.round(warm),
+        intensity: Math.round(intensity),
+        motion: motion,
+        trust: Math.min(6, trust),
+        heat: Math.min(6, heat),
+        guard: Math.min(6, guard),
+        tempo: median < 2500 ? "snabb" : "eftertanksam",
+        color: BX_COLOR_IDS[colorLabel] || "COLOR_SAGE_CALM",
+        form: formObj.id
+      };
+    }
+
+    function bxCleanArchetype(s) {
+      return String(s || "").replace(/[<>"\\]/g, "").trim().slice(0, 80) || "Den Okända Resenären";
+    }
+
+    function bxDescribe(f) {
+      return [
+        ["Rollspelsval, runda 1–3", f.rp.split("").join(" · ")],
+        ["Musik: värme", f.warm + " %"],
+        ["Musik: intensitet", f.intensity + " %"],
+        ["Musik: rörelse", BX_MOTION_NAMES[f.motion] || f.motion],
+        ["Svep: tillit / hetta / vaksamhet", f.trust + " / " + f.heat + " / " + f.guard + " av 6"],
+        ["Tempo i svepen", f.tempo === "snabb" ? "Snabb impuls" : "Eftertänksam"],
+        ["Vanligaste färg", BX_COLOR_NAMES[f.color] || f.color],
+        ["Vanligaste form", BX_FORM_NAMES[f.form] || f.form]
+      ];
+    }
+
+    function bxSavedListHtml(f, archetype, extraRows) {
+      let html = '<div class="saved-list">';
+      html += "<div><span>Arketyp</span><span>" + bxEsc(archetype) + "</span></div>";
+      bxDescribe(f).forEach(r => { html += "<div><span>" + bxEsc(r[0]) + "</span><span>" + bxEsc(r[1]) + "</span></div>"; });
+      (extraRows || []).forEach(r => { html += "<div><span>" + bxEsc(r[0]) + "</span><span>" + bxEsc(r[1]) + "</span></div>"; });
+      html += '<div><span>Namn, e-post, telefon</span><span class="nope">Sparas inte</span></div>';
+      html += '<div><span>Röstinspelning och din berättelse</span><span class="nope">Sparas inte</span></div>';
+      html += '<div><span>Klockslag och plats</span><span class="nope">Sparas inte</span></div>';
+      html += "</div>";
+      return html;
+    }
+
+    // ---------------------------------------------------------------- samtyckesrutan efter profilen
+    function bxRenderConsent() {
+      const box = document.getElementById("bx-match-card");
+      if (!box) return;
+      const f = bxBuildFeatures();
+      if (!f || !bxGateOk) { box.style.display = "none"; box.innerHTML = ""; return; }
+      const id = ++bxUid;
+      box.style.display = "block";
+      box.innerHTML =
+        "<h3>🤝 Vem i baksätet skulle du klicka med?</h3>" +
+        '<p style="font-size:0.88rem; margin:4px 0 6px;">Vill du jämföras med andra som åkt Baksätes-Express och se <strong>varför</strong> ni skulle passa ihop? ' +
+        "Då sparar vi en sammanfattning av dina svar i 30 dagar. Ingen ser vem du är, och ni kan inte kontakta varandra härifrån.</p>" +
+        '<div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-top:8px;">Exakt det här sparas, och inget mer:</div>' +
+        bxSavedListHtml(f, bxCleanArchetype(bxLastArchetype), [["Datum (inte klockslag)", "I dag"], ["Raderas automatiskt", "Efter 30 dagar"]]) +
+        '<label class="check-row"><input type="checkbox" id="bx-c1-' + id + '"> <span>Jag vill spara sammanfattningen ovan i 30 dagar och matchas med andra passagerare.</span></label>' +
+        '<label class="check-row"><input type="checkbox" id="bx-c2-' + id + '"> <span>Jag förstår att mina svep och val kan säga något om vad jag dras till, och jag samtycker uttryckligen till att de sparas i sammanfattad form. Jag kan radera allt när jag vill med min nyckel.</span></label>' +
+        '<p class="bx-small">Du får en personlig nyckel. Nya profiler visas för andra först dagen efter, så ingen kan koppla din profil till just den här resan. <a href="integritet.html" target="_blank" rel="noopener">Integritetstext</a></p>' +
+        '<button type="button" class="btn" id="bx-save-' + id + '" disabled style="background:linear-gradient(135deg,#ec4899,#f59e0b); color:#090d16;">💞 Spara och visa mina matchningar</button>' +
+        '<p class="bx-small" style="text-align:center;">Vill du inte? Då gör du ingenting. Inget sparas.</p>' +
+        '<div id="bx-save-msg-' + id + '" class="bx-msg"></div>';
+
+      const c1 = document.getElementById("bx-c1-" + id);
+      const c2 = document.getElementById("bx-c2-" + id);
+      const btn = document.getElementById("bx-save-" + id);
+      const sync = () => { btn.disabled = !(c1.checked && c2.checked); };
+      c1.addEventListener("change", sync);
+      c2.addEventListener("change", sync);
+      btn.addEventListener("click", () => bxSaveProfile(id));
+    }
+
+    function bxNewKey() {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const buf = new Uint32Array(12);
+      crypto.getRandomValues(buf);
+      let s = "";
+      for (let i = 0; i < 12; i++) {
+        s += alphabet[buf[i] % alphabet.length];
+        if (i === 3 || i === 7) s += "-";
+      }
+      return s;
+    }
+
+    async function bxSaveProfile(id) {
+      const f = bxBuildFeatures();
+      const msgId = "bx-save-msg-" + id;
+      const btn = document.getElementById("bx-save-" + id);
+      if (!f) return bxSetMsg(msgId, "Profilen är inte komplett. Kör hela turen först.", "err");
+      if (!bxGateOk || !bxDriverCode) return bxSetMsg(msgId, "Förarkoden saknas. Börja om från start.", "err");
+
+      btn.disabled = true;
+      bxSetMsg(msgId, "Sparar…", "");
+      let key = bxNewKey();
+      let r = null;
+      try {
+        for (let t = 0; t < 3; t++) {
+          r = await bxRpc("bx_save_profile", {
+            p_code: bxDriverCode,
+            p_key: key,
+            p_archetype: bxCleanArchetype(bxLastArchetype),
+            p_features: f
+          });
+          if (r && r.error === "key_taken") { key = bxNewKey(); continue; }
+          break;
+        }
+      } catch (e) {
+        btn.disabled = false;
+        return bxSetMsg(msgId, "Kunde inte spara. Kolla att mobilen har nät och försök igen.", "err");
+      }
+
+      if (!r || !r.ok) {
+        btn.disabled = false;
+        const why = {
+          code: "Förarkoden har bytts sedan du startade. Fråga föraren om den nya och börja om.",
+          locked: "För många felaktiga kodförsök just nu. Vänta tio minuter.",
+          busy: "Många sparar just nu. Försök igen om en stund."
+        };
+        return bxSetMsg(msgId, why[r && r.error] || "Något gick fel när profilen skulle sparas.", "err");
+      }
+
+      rpThumbFx.haptic([14, 28, 18]);
+      const box = document.getElementById("bx-match-card");
+      bxRenderPanel(box, key, { alias: r.alias, expires_on: r.expires_on });
+    }
+
+    // ---------------------------------------------------------------- panel: nyckel, matchningar, radera
+    async function bxRenderPanel(container, key, justSaved) {
+      const id = ++bxUid;
+      let html = "";
+      if (justSaved) {
+        html +=
+          "<h3>✅ Sparad som " + bxEsc(justSaved.alias) + "</h3>" +
+          '<p style="font-size:0.86rem; margin:4px 0;">Det här är din personliga nyckel. Skriv upp den eller kopiera den. Utan den kan ingen, inte ens föraren, hitta eller radera din profil.</p>' +
+          '<div class="key-box">' + bxEsc(key) + "</div>" +
+          '<div class="share-grid" style="margin-top:6px;">' +
+            '<button type="button" class="btn btn-secondary" style="margin:0; padding:11px; font-size:0.84rem;" id="bx-copy-' + id + '">📋 Kopiera nyckeln</button>' +
+            '<button type="button" class="btn btn-secondary" style="margin:0; padding:11px; font-size:0.84rem;" id="bx-remember-' + id + '">📌 Kom ihåg i den här mobilen</button>' +
+          "</div>" +
+          '<div id="bx-key-note-' + id + '" class="bx-msg"></div>' +
+          '<p class="bx-small">Profilen raderas automatiskt ' + bxEsc(bxFormatDate(justSaved.expires_on)) + '. Du hittar den igen via <strong>”Har du redan en nyckel?”</strong> på startsidan.</p>';
+      }
+      html += '<div id="bx-matches-' + id + '"><p class="bx-small">Letar matchningar…</p></div>';
+      container.style.display = "block";
+      container.innerHTML = html;
+
+      if (justSaved) {
+        document.getElementById("bx-copy-" + id).addEventListener("click", () => {
+          const done = () => bxSetMsg("bx-key-note-" + id, "Nyckeln är kopierad. Klistra in den i dina anteckningar.", "ok");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(key).then(done).catch(() => bxSetMsg("bx-key-note-" + id, "Kunde inte kopiera. Markera nyckeln och kopiera för hand.", "err"));
+          } else {
+            bxSetMsg("bx-key-note-" + id, "Markera nyckeln och kopiera för hand.", "err");
+          }
+        });
+        document.getElementById("bx-remember-" + id).addEventListener("click", () => {
+          bxStore("set", key);
+          bxSetMsg("bx-key-note-" + id, "Nyckeln är sparad i den här mobilens webbläsare. Skriv ändå upp den.", "ok");
+        });
+      }
+      await bxLoadMatches(key, document.getElementById("bx-matches-" + id), container);
+    }
+
+    async function bxLoadMatches(key, target, root) {
+      let me, mm;
+      try {
+        me = await bxRpc("bx_my_profile", { p_key: key });
+        mm = await bxRpc("bx_my_matches", { p_key: key });
+      } catch (e) {
+        target.innerHTML = '<p class="bx-msg err">Kunde inte hämta matchningar just nu. Försök igen om en stund.</p>';
+        return false;
+      }
+      if (!me || !me.ok || !mm || !mm.ok) {
+        const locked = (me && me.error === "locked") || (mm && mm.error === "locked");
+        target.innerHTML = '<p class="bx-msg err">' + (locked
+          ? "För många felaktiga nyckelförsök just nu. Vänta tio minuter."
+          : "Ingen profil hittades med den nyckeln. Den kan ha raderats eller gått ut efter 30 dagar.") + "</p>";
+        return false;
+      }
+
+      const id = ++bxUid;
+      let html = "";
+      const matches = mm.matches || [];
+      if (!matches.length) {
+        const pct = Math.min(100, Math.round((mm.pool / Math.max(1, mm.min_pool)) * 100));
+        html +=
+          '<div style="margin-top:12px; padding:12px; border-radius:12px; background:#0a1a16; border:1px solid rgba(16,185,129,0.4);">' +
+          '<strong style="color:#6ee7b7;">🌱 Matchningspoolen växer</strong>' +
+          '<div class="pool-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="bx-small" style="margin:0;">' + mm.pool + " av " + mm.min_pool + " profiler behövs innan matchningar visas. " +
+          "Vi väntar tills det finns tillräckligt många, så att ingen kan lista ut vem den andra är. Nya profiler släpps in dagen efter att de skapats. " +
+          "Kom tillbaka om några dagar med din nyckel.</div></div>";
+      } else {
+        html += '<h3 style="margin-top:14px;">💞 Dina tre starkaste matchningar</h3>';
+        matches.forEach(mt => {
+          const reasons = bxReasons(me.features, mt.features);
+          html +=
+            '<div class="m-card">' +
+              '<div class="m-head"><strong>' + bxEsc(mt.alias) + '</strong><span class="m-score">' + bxEsc(mt.score) + " % · " + bxEsc(bxScoreLabel(mt.score)) + "</span></div>" +
+              '<div class="m-arch">' + bxEsc(mt.archetype) + "</div>" +
+              '<div class="m-bar"><i style="width:' + Math.max(4, Math.min(100, mt.score)) + '%"></i></div>' +
+              "<ul>" + reasons.map(t => "<li>" + bxEsc(t) + "</li>").join("") + "</ul>" +
+            "</div>";
+        });
+        html += '<p class="bx-small">Poängen räknas fram med samma öppna formel för alla: rollspelsvalen väger tyngst, sedan svepen, musiken och färg och form. Ingen AI gissar något om dig här.</p>';
+      }
+
+      html +=
+        '<div style="margin-top:14px; padding:13px; border-radius:12px; background:#0d1422; border:1.5px solid #38bdf8;">' +
+          '<strong style="color:#fff;">Vill du göra det här på riktigt?</strong>' +
+          '<p style="font-size:0.84rem; margin:4px 0 8px;">I hela Relationspiloten blir profilen mycket grundligare, och det är där du kan matchas på riktigt och ta kontakt. Det är en separat tjänst med eget konto, helt skild från den här profilen.</p>' +
+          '<a class="btn" style="margin:0; background:linear-gradient(135deg,#f59e0b,#10b981); color:#090d16;" href="' + bxEsc(FULL_APP_URL) + '" target="_blank" rel="noopener">🧭 Kör hela Relationspiloten ➔</a>' +
+        "</div>" +
+        '<button type="button" class="btn btn-secondary" style="margin-top:12px;" id="bx-show-' + id + '">📄 Visa allt som finns sparat om mig</button>' +
+        '<div id="bx-saved-' + id + '" style="display:none;">' +
+          bxSavedListHtml(me.features, me.archetype, [["Alias", me.alias], ["Sparad", bxFormatDate(me.created_on)], ["Raderas automatiskt", bxFormatDate(me.expires_on)]]) +
+        "</div>" +
+        '<button type="button" class="btn btn-danger" style="margin-top:10px;" id="bx-del-' + id + '">🗑️ Radera min profil nu</button>' +
+        '<div id="bx-del-msg-' + id + '" class="bx-msg"></div>';
+      target.innerHTML = html;
+
+      document.getElementById("bx-show-" + id).addEventListener("click", () => {
+        const el = document.getElementById("bx-saved-" + id);
+        el.style.display = el.style.display === "none" ? "block" : "none";
+      });
+      const delBtn = document.getElementById("bx-del-" + id);
+      delBtn.addEventListener("click", async () => {
+        if (delBtn.dataset.armed !== "1") {
+          delBtn.dataset.armed = "1";
+          delBtn.textContent = "⚠️ Tryck igen för att radera för gott";
+          return;
+        }
+        delBtn.disabled = true;
+        try {
+          const r = await bxRpc("bx_delete_profile", { p_key: key });
+          if (r && r.ok) {
+            if (bxStore("get") === key) bxStore("del");
+            root.innerHTML = "<h3>🗑️ Raderad</h3><p style=\"font-size:0.88rem;\">Din profil är borttagen ur databasen. Ingenting om dig finns kvar där.</p>";
+          } else {
+            delBtn.disabled = false;
+            bxSetMsg("bx-del-msg-" + id, "Profilen fanns inte längre. Den kan redan vara raderad.", "err");
+          }
+        } catch (e) {
+          delBtn.disabled = false;
+          bxSetMsg("bx-del-msg-" + id, "Kunde inte radera just nu. Kolla nätet och försök igen.", "err");
+        }
+      });
+      return true;
+    }
+
+    function bxScoreLabel(s) {
+      if (s >= 80) return "Själsfränder";
+      if (s >= 65) return "Stark gnista";
+      if (s >= 50) return "Spännande kontrast";
+      return "Motpoler";
+    }
+
+    const BX_RP_SAME = [
+      { A: "På nattfärjan tog ni båda chansen att smita före, men drog med er andra.",
+        B: "På nattfärjan vägrade ni båda tränga er före. Rättvisa betyder något för er.",
+        C: "På nattfärjan tänkte ni båda kallt på överlevnad först." },
+      { A: "När Alex smusslade med radion sa ni båda ifrån direkt. Ingen av er står ut med falskspel.",
+        B: "När Alex smusslade med radion lugnade ni båda läget och löste krisen först.",
+        C: "När Alex smusslade med radion ville ni båda förstå varför. Ni letar efter människan bakom sveket." },
+      { A: "Vid helikoptern offrade ni båda er plats. Ni skyddar dem ni bryr er om.",
+        B: "Vid helikoptern krokade ni båda fast er själva. Ni litar mest på egen kraft när det gäller.",
+        C: "Vid helikoptern stannade ni båda kvar och lämnade platsen åt någon svagare." }
+    ];
+
+    function bxReasons(a, b) {
+      const out = [];
+      for (let i = 0; i < 3; i++) {
+        if (a.rp[i] === b.rp[i] && BX_RP_SAME[i][a.rp[i]]) out.push(BX_RP_SAME[i][a.rp[i]]);
+      }
+      const dom = f => (f.heat > f.trust && f.heat >= f.guard) ? "heat" : (f.guard > f.trust && f.guard > f.heat) ? "guard" : "trust";
+      if (dom(a) === dom(b)) {
+        out.push({
+          trust: "Ni svepte båda mest mot tillit och trygghet. Ni vill känna er säkra innan det får bli hett.",
+          heat: "Ni dras båda till hetta och laddning. Det blir sällan ljummet mellan er.",
+          guard: "Ni är båda vaksamma och håller distans tills någon har förtjänat ert förtroende."
+        }[dom(a)]);
+      }
+      if (a.motion === b.motion && a.motion !== "still") {
+        out.push({
+          loops: "Ni ritade båda cirklar till musiken. Ni söker harmoni och rytm.",
+          waves: "Ni ritade båda vågor till musiken. Ni gillar när saker får flyta.",
+          zigzags: "Ni gjorde båda skarpa kast till musiken. Ni gillar energi och tvära vändningar."
+        }[a.motion]);
+      }
+      if (Math.abs(a.warm - b.warm) <= 15 && Math.abs(a.intensity - b.intensity) <= 15) {
+        out.push("Ni upplevde musiken med nästan samma värme och intensitet. Samma frekvens, helt enkelt.");
+      } else if (Math.abs(a.intensity - b.intensity) <= 12) {
+        out.push("Ni höll tummen på nästan samma höjd. Ni lever på ungefär samma intensitet.");
+      }
+      if (a.tempo === b.tempo) {
+        out.push(a.tempo === "snabb" ? "Ni litar båda på första impulsen och svepte snabbt." : "Ni tar båda en extra sekund innan ni bestämmer er.");
+      }
+      if (a.color === b.color) out.push("Ni drogs båda oftast till " + (BX_COLOR_NAMES[a.color] || "samma färg").toLowerCase() + " i konsten.");
+      if (a.form === b.form) out.push("Ni valde båda oftast formen " + (BX_FORM_NAMES[a.form] || "").toLowerCase() + ".");
+      const diffRounds = [0, 1, 2].filter(i => a.rp[i] !== b.rp[i]).length;
+      if (diffRounds >= 2) out.push("I flera av rollspelets vägval gick ni olika vägar. Det kan bli de bästa samtalen, eftersom ni ser det den andra missar.");
+      if (out.length < 2) out.push("Ni är olika på flera punkter. Sådana möten blir ofta de mest oväntade.");
+      return out.slice(0, 4);
+    }
+
+    // ---------------------------------------------------------------- "Har du redan en nyckel?"
+    function bxOpenMyMatches() {
+      goToStage(7);
+      const inp = document.getElementById("bx-key-input");
+      const saved = bxStore("get");
+      if (saved && !inp.value) inp.value = saved;
+      document.getElementById("bx-key-view").innerHTML = "";
+      bxSetMsg("bx-key-msg", "", "");
+    }
+    window.bxOpenMyMatches = bxOpenMyMatches;
+
+    async function bxOpenWithKey() {
+      const raw = (document.getElementById("bx-key-input").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (raw.length !== 12) return bxSetMsg("bx-key-msg", "Nyckeln ska vara 12 tecken, till exempel ABCD-EFGH-JKLM.", "err");
+      const key = raw.slice(0, 4) + "-" + raw.slice(4, 8) + "-" + raw.slice(8);
+      bxSetMsg("bx-key-msg", "Hämtar…", "");
+      const view = document.getElementById("bx-key-view");
+      view.innerHTML = '<div id="bx-kv-inner"></div>';
+      await bxLoadMatches(key, document.getElementById("bx-kv-inner"), view);
+      bxSetMsg("bx-key-msg", "", "");
+    }
+    window.bxOpenWithKey = bxOpenWithKey;
+
+    function bxBackToStart() {
+      document.getElementById("bx-key-view").innerHTML = "";
+      goToStage(0);
+    }
+    window.bxBackToStart = bxBackToStart;
+
+    function bxResetForNextPassenger() {
+      bxGateOk = false;
+      bxDriverCode = "";
+      bxLastArchetype = "";
+      bxStore("del");
+      ["bx-driver-code", "bx-key-input"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      ["bx-age-ok", "bx-ai-ok"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+      const card = document.getElementById("bx-match-card");
+      if (card) { card.innerHTML = ""; card.style.display = "none"; }
+      const kv = document.getElementById("bx-key-view");
+      if (kv) kv.innerHTML = "";
+      bxSetMsg("bx-gate-msg", "", "");
+    }
   </script>
 </body>
 </html>

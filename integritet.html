@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integritetstext – Baksätes-Express</title>
+  <style>
+    :root { --text: #f1f5f9; --muted: #94a3b8; --border: rgba(148,163,184,0.22); }
+    * { box-sizing: border-box; }
+    html { background: #070a11; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b111e 0%, #070a11 100%) fixed;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 18px 16px 48px; }
+    h1 { font-size: 1.45rem; margin: 6px 0 4px; }
+    h2 { font-size: 1.08rem; margin: 26px 0 6px; color: #7dd3fc; }
+    p, li { font-size: 0.95rem; color: #dbe4f0; }
+    ul { padding-left: 20px; }
+    li { margin: 4px 0; }
+    .lead { color: var(--muted); font-size: 0.88rem; }
+    .box { background: #101726; border: 1px solid var(--border); border-left: 4px solid #10b981; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .box.warn { border-left-color: #f59e0b; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 8px 0; }
+    td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    td:first-child { color: var(--muted); width: 46%; }
+    a { color: #7dd3fc; }
+    .back { display: inline-block; margin-top: 18px; padding: 12px 16px; border-radius: 12px; background: #1e293b; color: #f1f5f9; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="lead">Baksätes-Express · ett smakprov på Relationspiloten</p>
+  <h1>Så hanteras dina uppgifter</h1>
+  <p class="lead">Senast uppdaterad 4 december 2026.</p>
+
+  <div class="box">
+    <strong>Kort version:</strong> Under själva turen sparar vi ingenting om dig. Bara om du i slutet själv kryssar i två rutor sparas en sammanfattning av dina svar, utan namn, röst, text, klockslag eller plats. Den raderas automatiskt efter 30 dagar, och du kan radera den själv när som helst med din personliga nyckel.
+  </div>
+
+  <h2>Vem ansvarar?</h2>
+  <p>Baksätes-Express drivs av Mikael, föraren som visade dig koden. Han är personuppgiftsansvarig för det som sparas i matchningsdelen.</p>
+  <p id="kontakt">Kontaktadress publiceras inom kort. Fram till dess kan du se och radera allt som finns om dig själv med din nyckel, och du kan alltid fråga föraren nästa gång du åker med honom.</p>
+
+  <h2>Vem får använda Baksätes-Express?</h2>
+  <p>Bara vuxna, 18 år eller äldre. Därför krävs en kod som föraren säger högt i bilen. Ser föraren att det sitter ett barn i baksätet får barnet ingen kod. Koden kontrolleras på servern och krävs igen när något sparas.</p>
+
+  <h2>1. Under turen: AI-målningen och profilen</h2>
+  <p>Dina svar i rollspelet, dina ansiktssvep, hur du ritade till musiken, dina färg- och formval och det du berättar (text eller valfri röstinspelning) skickas en gång till Googles AI-tjänst Gemini, via en server hos Cloudflare. Där skapas bilden och den lekfulla profilen.</p>
+  <ul>
+    <li><strong>Varför:</strong> för att kunna måla bilden och skriva din profil.</li>
+    <li><strong>Rättslig grund:</strong> ditt samtycke, som du ger med rutan på startsidan.</li>
+    <li><strong>Sparas av oss:</strong> nej. Det som skickas till AI:n lagras inte i någon databas av Baksätes-Express.</li>
+    <li><strong>Google:</strong> behandlar uppgifterna enligt sina egna villkor för Gemini API. Behandlingen kan ske utanför EU, bland annat i USA.</li>
+  </ul>
+  <div class="box warn">Tips: berätta inget i röst eller text som du inte vill att en AI-tjänst ska få, till exempel namn, adresser eller hälsouppgifter.</div>
+
+  <h2>2. Frivilligt: matchning med andra passagerare</h2>
+  <p>Bara om du kryssar i <strong>båda</strong> samtyckesrutorna efter din profil sparas det här:</p>
+  <table>
+    <tr><td>Arketyp</td><td>Namnet på din profil, till exempel ”Den Magnetiska Rorsmannen”</td></tr>
+    <tr><td>Rollspelsval</td><td>Vilket alternativ (A, B eller C) du valde i de tre rundorna</td></tr>
+    <tr><td>Musik</td><td>Värme och intensitet i procent, och om du mest ritade cirklar, vågor eller kast</td></tr>
+    <tr><td>Ansiktssvep</td><td>Bara antal svep mot tillit, hetta och vaksamhet, och om du svepte snabbt eller eftertänksamt. Inte vilket ansikte som fick vilket svep.</td></tr>
+    <tr><td>Konsten</td><td>Din vanligaste färg och form</td></tr>
+    <tr><td>Alias</td><td>Ett slumpat namn, till exempel ”Passagerare K7Q2”</td></tr>
+    <tr><td>Datum</td><td>Dagen profilen sparades och dagen den raderas. Aldrig klockslag.</td></tr>
+    <tr><td>Din nyckel</td><td>Bara som en kontrollsumma (hash). Själva nyckeln finns bara hos dig.</td></tr>
+  </table>
+  <p><strong>Sparas aldrig:</strong> namn, e-post, telefonnummer, röstinspelning, det du berättade, AI-bilden, klockslag eller plats.</p>
+  <ul>
+    <li><strong>Varför:</strong> för att räkna ut vilka andra passagerare du liknar och förklara varför.</li>
+    <li><strong>Rättslig grund:</strong> ditt uttryckliga samtycke. Svaren kan säga något om vad du dras till, och därför ber vi om ett separat, tydligt ja.</li>
+    <li><strong>Var:</strong> i en databas hos Supabase i Frankfurt, inom EU.</li>
+    <li><strong>Hur länge:</strong> 30 dagar. Databasen raderar gamla profiler automatiskt varje natt.</li>
+    <li><strong>Vem ser vad:</strong> andra passagerare ser bara ditt alias, din arketyp och de sammanfattade svaren som förklarar matchningen. Ingen kan kontakta dig härifrån. Föraren kan tekniskt se databasen, men ingenting där pekar ut vem du är.</li>
+    <li><strong>Skydd mot igenkänning:</strong> nya profiler visas för andra först dagen efter att de skapats, och matchningar visas först när det finns minst 20 profiler.</li>
+  </ul>
+
+  <h2>Hur matchningen räknas</h2>
+  <p>Matchningen sker automatiskt med samma öppna formel för alla: likadana val i rollspelet väger tyngst, sedan hur lika era svep, musikritningar, färger och former är. Ingen AI gör bedömningen, och resultatet påverkar inget annat än vilka matchningar du ser.</p>
+
+  <h2>Dina rättigheter</h2>
+  <ul>
+    <li><strong>Se dina uppgifter:</strong> öppna Baksätes-Express, tryck ”Har du redan en nyckel?” och sedan ”Visa allt som finns sparat om mig”.</li>
+    <li><strong>Radera dina uppgifter:</strong> samma ställe, ”Radera min profil nu”. Raderingen sker direkt.</li>
+    <li><strong>Ändra dina uppgifter:</strong> radera och kör turen igen.</li>
+    <li><strong>Återkalla samtycket:</strong> radera profilen. Det påverkar inte det som redan skett innan.</li>
+    <li><strong>Klaga:</strong> du kan alltid vända dig till Integritetsskyddsmyndigheten, <a href="https://www.imy.se" target="_blank" rel="noopener">imy.se</a>.</li>
+  </ul>
+  <p>Har du tappat nyckeln går profilen inte att hitta, inte ens för föraren. Den raderas då automatiskt efter 30 dagar.</p>
+
+  <h2>Teknik i bakgrunden</h2>
+  <p>Sidan ligger på GitHub Pages, bilder och musik hämtas från Supabase och AI-anropen går via Cloudflare. Som alla webbtjänster kan de logga tekniska uppgifter som IP-adress en kort tid för drift och säkerhet. Baksätes-Express använder inga kakor för spårning och ingen reklam. Om du trycker ”Kom ihåg i den här mobilen” sparas din nyckel bara i din egen webbläsare.</p>
+
+  <h2>Hela Relationspiloten</h2>
+  <p>Hela Relationspiloten är en separat tjänst med eget konto och egen integritetsinformation. Ingenting från Baksätes-Express förs över dit automatiskt.</p>
+
+  <a class="back" href="./">⬅ Tillbaka till Baksätes-Express</a>
+</main>
+</body>
+</html>

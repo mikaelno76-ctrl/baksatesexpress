@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Förarpanel – Baksätes-Express</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { background: #070a11; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b111e 0%, #070a11 100%) fixed;
+      color: #f1f5f9;
+      line-height: 1.5;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+    h1 { font-size: 1.3rem; margin: 4px 0 2px; }
+    .lead { color: #94a3b8; font-size: 0.86rem; margin: 0 0 12px; }
+    .card { background: rgba(19,27,42,0.95); border: 1px solid rgba(148,163,184,0.22); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .card h2 { font-size: 1rem; margin: 0 0 8px; color: #fde68a; }
+    input { width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid #2e3d56; background: #0c121e; color: #fff; font-size: 1rem; margin: 6px 0 10px; }
+    button { width: 100%; padding: 13px; border-radius: 12px; border: 0; font-weight: 800; font-size: 0.95rem; cursor: pointer; background: linear-gradient(135deg, #10b981, #059669); color: #04130d; }
+    button.sec { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+    button.danger { background: #2a1215; color: #fca5a5; border: 1px solid #7f1d1d; }
+    button:disabled { opacity: 0.5; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: #0d1320; border: 1px solid #243047; border-radius: 12px; padding: 10px; }
+    .stat b { display: block; font-size: 1.5rem; color: #fff; }
+    .stat span { font-size: 0.76rem; color: #94a3b8; }
+    .msg { font-size: 0.86rem; min-height: 1.2em; margin-top: 8px; }
+    .msg.ok { color: #6ee7b7; } .msg.err { color: #fca5a5; }
+    .hint { font-size: 0.8rem; color: #94a3b8; margin: 2px 0 6px; }
+    #panel { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🚕 Förarpanel</h1>
+  <p class="lead">Baksätes-Express. Bara för Mikael. Lösenordet sparas inte i webbläsaren.</p>
+
+  <div class="card" id="login">
+    <h2>Logga in</h2>
+    <input type="password" id="pass" autocomplete="current-password" placeholder="Adminlösenord">
+    <button id="btn-login">Logga in</button>
+    <div class="msg" id="login-msg"></div>
+  </div>
+
+  <div id="panel">
+    <div class="card">
+      <h2>Läget just nu</h2>
+      <div class="stats">
+        <div class="stat"><b id="s-profiles">–</b><span>profiler totalt</span></div>
+        <div class="stat"><b id="s-released">–</b><span>med i matchningen</span></div>
+        <div class="stat"><b id="s-today">–</b><span>sparade i dag (släpps i morgon)</span></div>
+        <div class="stat"><b id="s-min">–</b><span>krävs innan matchningar visas</span></div>
+      </div>
+      <p class="hint" id="s-extra"></p>
+      <button class="sec" id="btn-refresh">↻ Uppdatera</button>
+    </div>
+
+    <div class="card">
+      <h2>🔑 Byt förarkod</h2>
+      <p class="hint">Koden du säger högt till passagerarna. Minst 4 tecken. Versaler och mellanslag spelar ingen roll.</p>
+      <input type="text" id="new-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ny kod, t.ex. blåbärspaj">
+      <button id="btn-code">Spara ny kod</button>
+      <div class="msg" id="code-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>👥 Minsta antal profiler för matchning</h2>
+      <p class="hint">Standard är 20. Ett lägre tal gör det lättare att gissa vem den andra är. Sänk bara tillfälligt för att testa.</p>
+      <input type="number" id="new-min" min="2" max="1000" inputmode="numeric" placeholder="20">
+      <button class="sec" id="btn-min">Spara</button>
+      <div class="msg" id="min-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔒 Byt adminlösenord</h2>
+      <input type="password" id="new-pass" autocomplete="new-password" placeholder="Nytt lösenord, minst 10 tecken">
+      <button class="sec" id="btn-pass">Byt lösenord</button>
+      <div class="msg" id="pass-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🗑️ Radera alla profiler</h2>
+      <p class="hint">Tar bort alla sparade passagerarprofiler direkt. Går inte att ångra. Skriv RADERA för att bekräfta.</p>
+      <input type="text" id="purge-confirm" autocomplete="off" placeholder="RADERA">
+      <button class="danger" id="btn-purge">Radera alla profiler</button>
+      <div class="msg" id="purge-msg"></div>
+    </div>
+
+    <button class="sec" id="btn-logout">Logga ut</button>
+  </div>
+</main>
+
+<script>
+  const SUPABASE_URL = "https://ydmfcogwrhcbvooinftu.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Nm6hCgyva38fMMIPcWIBkw_jU3uJ3qY";
+  let adminPass = "";
+
+  const ERR = {
+    pass: "Fel lösenord.",
+    locked: "För många felaktiga försök. Vänta en kvart.",
+    short: "För kort.",
+    number: "Skriv ett tal mellan 2 och 1000.",
+    confirm: "Skriv RADERA med versaler för att bekräfta.",
+    action: "Okänd åtgärd."
+  };
+
+  async function admin(action, value) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/bx_admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ p_pass: adminPass, p_action: action, p_value: value == null ? null : String(value) })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  function msg(id, text, kind) {
+    const el = document.getElementById(id);
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  function show(r) {
+    document.getElementById("s-profiles").textContent = r.profiles;
+    document.getElementById("s-released").textContent = r.released;
+    document.getElementById("s-today").textContent = r.today;
+    document.getElementById("s-min").textContent = r.min_pool;
+    document.getElementById("s-extra").textContent =
+      "Profiler raderas efter " + r.retention_days + " dagar. Förarkod satt: " + (r.has_code ? "ja" : "nej") +
+      ". Felaktiga kodförsök senaste 10 min: " + r.code_fails_10min + ".";
+  }
+
+  async function run(action, value, msgId, okText, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const r = await admin(action, value);
+      if (r && r.ok) {
+        show(r);
+        if (msgId) msg(msgId, okText, "ok");
+        return true;
+      }
+      if (r && (r.error === "pass" || r.error === "locked") && action !== "stats") logout();
+      if (msgId) msg(msgId, ERR[r && r.error] || "Något gick fel.", "err");
+      return false;
+    } catch (e) {
+      if (msgId) msg(msgId, "Kunde inte nå databasen. Kolla nätet.", "err");
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function logout() {
+    adminPass = "";
+    document.getElementById("pass").value = "";
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("login").style.display = "block";
+  }
+
+  document.getElementById("btn-login").addEventListener("click", async (e) => {
+    adminPass = document.getElementById("pass").value;
+    if (!adminPass) return msg("login-msg", "Skriv lösenordet.", "err");
+    const ok = await run("stats", null, "login-msg", "", e.currentTarget);
+    if (ok) {
+      msg("login-msg", "", "");
+      document.getElementById("login").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+    } else {
+      adminPass = "";
+    }
+  });
+  document.getElementById("pass").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-login").click(); });
+
+  document.getElementById("btn-refresh").addEventListener("click", (e) => run("stats", null, null, "", e.currentTarget));
+
+  document.getElementById("btn-code").addEventListener("click", async (e) => {
+    const v = document.getElementById("new-code").value.trim();
+    if (await run("set_code", v, "code-msg", "Ny förarkod sparad. Den gamla slutade gälla nu.", e.currentTarget)) {
+      document.getElementById("new-code").value = "";
+    }
+  });
+
+  document.getElementById("btn-min").addEventListener("click", (e) =>
+    run("set_min_pool", document.getElementById("new-min").value.trim(), "min-msg", "Sparat.", e.currentTarget));
+
+  document.getElementById("btn-pass").addEventListener("click", async (e) => {
+    const v = document.getElementById("new-pass").value;
+    if (await run("set_admin_pass", v, "pass-msg", "Lösenordet är bytt. Använd det nya nästa gång.", e.currentTarget)) {
+      adminPass = v;
+      document.getElementById("new-pass").value = "";
+    }
+  });
+
+  document.getElementById("btn-purge").addEventListener("click", async (e) => {
+    const v = document.getElementById("purge-confirm").value.trim();
+    if (await run("purge_all", v, "purge-msg", "Alla profiler är raderade.", e.currentTarget)) {
+      document.getElementById("purge-confirm").value = "";
+    }
+  });
+
+  document.getElementById("btn-logout").addEventListener("click", logout);
+</script>
+</body>
+</html>
