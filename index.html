@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Relationspiloten — Baksätes-Express (3 min)</title>
+  <style>
+    :root {
+      --bg: #080b13;
+      --bg-grad:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 85% 20%, rgba(56, 189, 248, 0.14), transparent 65%),
+        radial-gradient(ellipse 70% 60% at 15% 80%, rgba(245, 158, 11, 0.09), transparent 65%),
+        linear-gradient(180deg, #0b111e 0%, #070a11 100%);
+      --card: rgba(19, 27, 42, 0.94);
+      --accent: #10b981;
+      --cyan: #38bdf8;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.lock-scroll {
+      overflow: hidden !important;
+      height: 100dvh;
+      touch-action: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px 14px 36px;
+    }
+
+    /* TOPPEN & LINJÄR STEG-MÄTARE */
+    .top-header {
+      background: rgba(12, 18, 30, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #fff;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .taxi-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .stepper-seg {
+      height: 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      transition: all 0.25s ease;
+    }
+    .stepper-seg.done {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+    }
+    .stepper-seg.active {
+      background: linear-gradient(90deg, #38bdf8, #f59e0b);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    }
+    .stepper-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* KORT & STEG */
+    .stage-view {
+      display: none;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .stage-view.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.5);
+    }
+
+    h1 { font-size: 1.42rem; font-weight: 800; margin: 0 0 8px; line-height: 1.25; }
+    h2 { font-size: 1.2rem; font-weight: 800; margin: 0 0 6px; line-height: 1.28; }
+    p { font-size: 0.94rem; color: #dbe4f0; margin: 6px 0 12px; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #04130d;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      width: 100%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      box-shadow: none;
+      font-weight: 700;
+    }
+
+    .btn-choice {
+      background: #162032;
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.14s ease;
+    }
+    .btn-choice:hover, .btn-choice:active {
+      background: #1f2e47;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .btn-choice strong { color: #38bdf8; font-size: 0.96rem; flex-shrink: 0; }
+
+    /* STEG 1: ROLLSPEL */
+    .rp-scene-box {
+      background: #0d1320;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-left: 4px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0 14px;
+      font-size: 0.94rem;
+      color: #f1f5f9;
+      line-height: 1.6;
+    }
+    .rp-choices-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* STEG 2: 360 SVAJP */
+    .compass-mini {
+      display: flex;
+      justify-content: space-around;
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .swipe-arena {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 390px;
+      margin: 6px auto 4px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .swipe-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: #141923;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.65);
+      cursor: grab;
+      touch-action: none;
+      will-change: transform, box-shadow;
+    }
+    .swipe-img-wrap {
+      width: 100%;
+      height: 76%;
+      background: #090d14;
+      position: relative;
+      overflow: hidden;
+    }
+    .swipe-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .swipe-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #261b38, #090d14);
+    }
+    .swipe-info {
+      height: 24%;
+      padding: 10px 14px;
+      background: #121722;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .emotion-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(8, 11, 18, 0.88);
+      border: 2px solid #38bdf8;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .emotion-pill.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* STEG 3: SEISMOGRAF (MUSIK) */
+    .track-selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .track-pill-btn {
+      background: #141c2b;
+      border: 1.5px solid #2e3d56;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .track-pill-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .seismo-wrap {
+      width: 100%;
+      aspect-ratio: 440 / 260;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #101726 0%, #090d16 55%, #060911 100%);
+      border: 2px solid #334155;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-bottom: 10px;
+    }
+    .seismo-lbl {
+      position: absolute;
+      left: 10px;
+      font-size: 0.63rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(9, 13, 22, 0.75);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .seismo-puck {
+      position: absolute;
+      left: 65%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #10b981 70%, #090d16 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 22px #10b981;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .valence-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .val-btn {
+      background: #131b2b;
+      border: 2px solid #2e3d56;
+      border-radius: 12px;
+      padding: 9px 10px;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .val-btn.active-warm {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .val-btn.active-tense {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: #c084fc;
+      color: #f0abfc;
+    }
+
+    /* STEG 4: SOMATISK 4 FÄRGER & 4 FORMER (STORA KNAPPAR) */
+    .somatic-viewport {
+      width: 100%;
+      aspect-ratio: 4 / 4.1;
+      max-height: 320px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 35%, #232734 0%, #0e1017 85%);
+      border: 1.5px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .somatic-tint-wash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.14s ease, background 0.14s ease;
+      mix-blend-mode: color;
+    }
+    .somatic-tint-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0;
+      transition: opacity 0.14s ease, background 0.14s ease;
+    }
+    .somatic-symbol-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .somatic-symbol-flash.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .somatic-symbol-flash-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(11, 15, 25, 0.88);
+      border: 3px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .somatic-symbol-flash-circle svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .somatic-plupp-dock {
+      margin-top: 10px;
+      padding: 12px 10px 14px;
+      background: linear-gradient(180deg, #111622 0%, #0b0e16 100%);
+      border: 1px solid #283548;
+      border-radius: 16px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .somatic-step-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .somatic-plupp-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: start;
+      justify-items: center;
+      padding: 6px 4px 2px;
+    }
+    .somatic-plupp-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: grab;
+      width: 100%;
+      touch-action: none;
+      transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.15s ease;
+    }
+    .somatic-plupp-item.dragging-source {
+      opacity: 0.3;
+      transform: scale(0.88);
+    }
+    .somatic-plupp-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(255, 255, 255, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141b29;
+    }
+    @media (max-width: 400px) {
+      .somatic-plupp-circle { width: 58px; height: 58px; }
+    }
+    .somatic-plupp-circle svg {
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+    }
+    .somatic-plupp-lbl {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      text-align: center;
+      pointer-events: none;
+    }
+    .somatic-floating-drag-clone {
+      position: fixed;
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      margin-top: -36px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3500;
+      transform: scale(1.14);
+    }
+    .somatic-floating-drag-clone svg { width: 38px; height: 38px; }
+
+    /* STEG 5 & 6: RÖST, AI-MÅLNING & PROFILERING */
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #2e3d56;
+      background: #0c121e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      margin: 6px 0 12px;
+    }
+    .disclaimer-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #fde68a;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .profile-card-sec {
+      background: #101726;
+      border: 1px solid var(--border);
+      border-left: 4px solid #10b981;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    /* GLOBAL PARTIKEL- & STRÅLE-CANVAS */
+    .rp-global-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 3450;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOPP-HEADER MED 6-STEGS LINJÄR MÄTARE -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-title">
+          <span class="brand-icon">🧭</span>
+          <span>Relationspiloten</span>
+        </div>
+        <span class="taxi-badge">🚕 Baksätes-Express</span>
+      </div>
+      <div class="stepper-track" id="stepper-track">
+        <div class="stepper-seg active" id="step-seg-1"></div>
+        <div class="stepper-seg" id="step-seg-2"></div>
+        <div class="stepper-seg" id="step-seg-3"></div>
+        <div class="stepper-seg" id="step-seg-4"></div>
+        <div class="stepper-seg" id="step-seg-5"></div>
+        <div class="stepper-seg" id="step-seg-6"></div>
+      </div>
+      <div class="stepper-label-row">
+        <span id="stepper-stage-name">Välkommen ombord</span>
+        <span id="stepper-stage-num">3 min • 100% anonymt</span>
+      </div>
+    </header>
+
+    <!-- STEG 0: VÄLKOMSTSKÄRM I TAXIN -->
+    <section id="stage-0" class="stage-view active">
+      <div class="card" style="border-top: 3px solid #10b981;">
+        <span class="status-pill">✨ Interaktivt Baksätes-Experiment • Noll lagring</span>
+        <h1>Vågar du testa din ofiltrerade magkänsla under resan?</h1>
+        <p>
+          Glöm tråkiga personlighetsformulär där alla kryssar i att de är ”lyhörda och stresståliga”. På <strong>3 minuter</strong> här i baksätet får du prova en komprimerad raksträcka ur <strong>Relationspiloten</strong>:
+        </p>
+
+        <div style="background:#0d1320; border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.86rem; display:flex; flex-direction:column; gap:7px; margin-bottom:14px;">
+          <div>🎭 <strong>1. Pressat mini-rollspel (3 ronder):</strong> Hur agerar du när det hettar till?</div>
+          <div>🔥 <strong>2. Extrema ansikten (360°-svep):</strong> Rå attraktion, farlig charm eller udda väsen?</div>
+          <div>🎧 <strong>3. Känslo-Seismograf:</strong> Låt tummen dansa till ett spännande musikspår!</div>
+          <div>🏛️ <strong>4. Utmanande konst &amp; kroppar:</strong> Dra upp färg och form med tummen.</div>
+          <div>🎙️🎨 <strong>5. Röst ➔ AI-Målning ➔ Din Baksätes-Profil:</strong> Berätta en kort grej så målar AI:n vad den hörde och ger dig din sammanställning direkt!</div>
+        </div>
+
+        <button type="button" class="btn" onclick="window.startStep1Roleplay()">
+          🚀 Starta Baksätes-turen (Steg 1 av 5) ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- STEG 1: 3 SNABBA RONDER ROLLSPEL MED FLERVAL -->
+    <section id="stage-1" class="stage-view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="status-pill">🎭 Steg 1 av 5: Samarbete under press</span>
+          <span id="rp-round-pill" style="font-size:0.8rem; font-weight:800; color:#fde68a;">Runda 1 / 3</span>
+        </div>
+        <h2 id="rp-title">Nattfärjan i skärgårdsstormen</h2>
+        <div id="rp-scene-text" class="rp-scene-box"></div>
+        <div id="rp-choices" class="rp-choices-stack"></div>
+      </div>
+    </section>
+
+    <!-- STEG 2: 360°-SVAJP PÅ EXTREMA / HETA / ÅSKA-ANSIKTEN -->
+    <section id="stage-2" class="stage-view">
+      <div class="card" style="padding:16px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span class="status-pill" style="margin:0;">🔥 Steg 2 av 5: 360° Ansiktskompass</span>
+          <span id="swipe-counter" style="font-size:0.82rem; font-weight:800; color:#fde68a;">1 / 6</span>
+        </div>
+        <p style="font-size:0.82rem; margin:4px 0 8px;">
+          Inga mellanmjölksansikten! Dra kortet i valfri riktning (även diagonalt) utifrån din första impuls:
+        </p>
+        <div class="compass-mini">
+          <span style="color:#4ade80;">⬆️ Tillit</span>
+          <span style="color:#f87171;">➡️ Het Kemi</span>
+          <span style="color:#c084fc;">⬇️ Varning</span>
+          <span style="color:#60a5fa;">⬅️ Distans</span>
+        </div>
+
+        <div class="swipe-arena" id="taxi-swipe-arena">
+          <div id="taxi-emotion-pill" class="emotion-pill">🔥 Het Kemi</div>
+          <div id="taxi-swipe-card" class="swipe-card">
+            <div class="swipe-img-wrap">
+              <img id="taxi-swipe-img" class="swipe-img" alt="Porträtt" style="display:none;">
+              <div id="taxi-swipe-fallback" class="swipe-fallback"></div>
+            </div>
+            <div class="swipe-info">
+              <strong id="taxi-swipe-title" style="color:#fff; font-size:0.95rem;"></strong>
+              <span id="taxi-swipe-sub" style="color:#38bdf8; font-size:0.76rem; margin-top:2px;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEG 3: MUSIK & KÄNSLO-SEISMOGRAF (TAXI_HOOK_1..3 I BUCKETEN) -->
+    <section id="stage-3" class="stage-view">
+      <div class="card" style="padding:16px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="status-pill" style="margin:0;">🎧 Steg 3 av 5: Känslo-Seismograf</span>
+          <span id="seismo-timer" style="font-family:monospace; font-size:0.82rem; color:#fde68a; font-weight:700;">00:00 / 00:25</span>
+        </div>
+        <h2 style="font-size:1.08rem;">Hur dansar din tumme till musiken?</h2>
+        <p style="font-size:0.82rem; margin:2px 0 8px;">
+          Håll tummen på duken nedan för att starta musiken. <strong>Höjden</strong> = hur starkt det känns. Rita <strong>vågor, cirklar eller skarpa kast</strong>!
+        </p>
+
+        <!-- Val av demo-låt (som chauffören kan lägga i bucketen stimuli) -->
+        <div class="track-selector-row">
+          <button type="button" class="track-pill-btn active" id="btn-track-0" onclick="window.selectTaxiMusicTrack(0)">
+            🔥 1. Mörk Puls<br><span style="font-size:0.65rem; opacity:0.75;">taxi_hook_1.mp3</span>
+          </button>
+          <button type="button" class="track-pill-btn" id="btn-track-1" onclick="window.selectTaxiMusicTrack(1)">
+            🎻 2. Stråkstorm<br><span style="font-size:0.65rem; opacity:0.75;">taxi_hook_2.mp3</span>
+          </button>
+          <button type="button" class="track-pill-btn" id="btn-track-2" onclick="window.selectTaxiMusicTrack(2)">
+            🎷 3. Rökig Soul<br><span style="font-size:0.65rem; opacity:0.75;">taxi_hook_3.mp3</span>
+          </button>
+        </div>
+
+        <div class="seismo-wrap" id="taxi-seismo-pad">
+          <div class="seismo-lbl" style="top:7px; color:#fde68a;">⬆️ MAX INTENSITET &amp; PULS (100%)</div>
+          <div class="seismo-lbl" style="top:50%; transform:translateY(-50%); color:#94a3b8;">〰️ RITA VÅGOR, CIRKLAR &amp; TOPPAR</div>
+          <div class="seismo-lbl" style="bottom:7px; color:#64748b;">⬇️ STILLA VILA (0%)</div>
+          <canvas id="taxi-seismo-canvas" width="440" height="260" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4;"></canvas>
+          <div class="seismo-puck" id="taxi-seismo-puck"></div>
+        </div>
+
+        <div class="valence-row">
+          <button type="button" id="taxi-val-warm" class="val-btn active-warm" onclick="window.setTaxiValence('WARM_SAFE')">
+            <span>🟢✨</span>
+            <span>Trygg &amp; Magnetisk</span>
+          </button>
+          <button type="button" id="taxi-val-tense" class="val-btn" onclick="window.setTaxiValence('TENSE_THREAT')">
+            <span>🟣⚡</span>
+            <span>Laddad &amp; Farlig</span>
+          </button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-family:monospace; font-size:0.74rem; color:#94a3b8; background:#0b0f18; padding:8px 10px; border-radius:8px; margin-bottom:8px;">
+          <span id="taxi-seismo-stats">🌀 0 cirklar · 〰️ 0 vågor · ⚡ 0 kast</span>
+          <span id="taxi-seismo-samples" style="color:#38bdf8;">Tryck på duken!</span>
+        </div>
+
+        <audio id="taxi-audio-el" preload="auto" crossorigin="anonymous" style="display:none;"></audio>
+
+        <button type="button" class="btn" onclick="window.finishStep3Music()">
+          🏛️ Gå vidare till Utmanande Konst &amp; Former (Steg 4 av 5) ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- STEG 4: DE MEST UTMANANDE SOMATISKA KONSTVERKEN (4 FÄRGER -> 4 FORMER) -->
+    <section id="stage-4" class="stage-view">
+      <div class="card" style="padding:16px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="status-pill" style="margin:0; background:rgba(245,158,11,0.2); color:#fde68a; border-color:#f59e0b;">🏛️ Steg 4 av 5: Somatisk Projektion</span>
+          <span id="taxi-somatic-counter" style="font-family:monospace; font-size:0.84rem; font-weight:800; color:#fde68a;">1 / 5</span>
+        </div>
+        <p style="font-size:0.82rem; margin:2px 0 8px;">
+          Vi har valt ut de 5 mest råa och uttrycksfulla konstverken. Dra först upp <strong>1. Färg</strong> i bilden, och dra sedan upp <strong>2. Form</strong>!
+        </p>
+
+        <div class="somatic-viewport" id="taxi-somatic-viewport">
+          <img id="taxi-somatic-img" style="width:100%; height:100%; object-fit:cover; display:none; pointer-events:none;" alt="">
+          <div id="taxi-somatic-fallback" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px; text-align:center; pointer-events:none;"></div>
+          <div id="taxi-tint-wash" class="somatic-tint-wash"></div>
+          <div id="taxi-tint-glow" class="somatic-tint-glow"></div>
+          <div id="taxi-symbol-flash" class="somatic-symbol-flash">
+            <div id="taxi-symbol-flash-circle" class="somatic-symbol-flash-circle"></div>
+          </div>
+          <div id="taxi-somatic-caption" style="position:absolute; bottom:8px; left:10px; right:10px; background:rgba(8,11,18,0.82); border:1px solid rgba(255,255,255,0.14); border-radius:8px; padding:5px 10px; font-size:0.76rem; color:#f1f5f9; z-index:10; pointer-events:none;"></div>
+        </div>
+
+        <div class="somatic-plupp-dock" id="taxi-plupp-dock">
+          <div class="somatic-step-bar">
+            <span id="taxi-plupp-instruction">⬆️ <strong>1. Färg:</strong> Dra upp en färg i bilden!</span>
+            <button type="button" id="taxi-reset-color-btn" style="display:none; background:#1e293b; border:1px solid rgba(255,255,255,0.3); color:#fff; border-radius:14px; padding:2px 9px; font-size:0.7rem; font-weight:700; cursor:pointer;" onclick="window.resetTaxiSomaticColor()">↺ Byt färg</button>
+          </div>
+          <div class="somatic-plupp-row" id="taxi-plupp-row"></div>
+        </div>
+
+        <div id="taxi-floating-clone" class="somatic-floating-drag-clone"></div>
+      </div>
+    </section>
+
+    <!-- STEG 5: BERÄTTA OM NÅGOT -> AI:N MÅLAR DET DEN HÖRDE -->
+    <section id="stage-5" class="stage-view">
+      <div class="card" style="border-top: 3px solid #ec4899;">
+        <span class="status-pill" style="background:rgba(236,72,153,0.18); color:#f9a8d4; border-color:#ec4899;">🎙️🎨 Steg 5 av 5: Röst &amp; Tanke ➔ AI-Målning</span>
+        <h2>Berätta kort om något som berör dig</h2>
+        <p style="font-size:0.86rem;">
+          Välj en vinkel nedan och berätta med rösten (15–20 sek) eller skriv ett par meningar. AI:n målar direkt en tolkning av din berättelse och tar fram din baksätes-profil!
+        </p>
+
+        <select id="taxi-voice-theme">
+          <option value="Något vackert eller en stund som ger mig total ro">✨ Något vackert (eller en plats som ger dig ro)</option>
+          <option value="Något som skaver, irriterar eller är trasigt i samtiden">⚡ Något som skaver eller irriterar dig i vardagen</option>
+          <option value="Ett ögonblick jag aldrig glömmer">🔥 Ett ögonblick eller möte du aldrig glömmer</option>
+        </select>
+
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" id="btn-taxi-record" class="btn btn-secondary" style="margin:0; flex:1;" onclick="window.toggleTaxiVoiceRecord()">
+            🎙️ Spela in med mikrofon (max 25s)
+          </button>
+        </div>
+        <div id="taxi-voice-status" style="font-size:0.8rem; color:#6ee7b7; margin-bottom:6px;"></div>
+
+        <textarea id="taxi-voice-text" placeholder="Eller skriv 1–3 meningar här (t.ex. 'En spegelblank fjärd i skymningen när alla måsten tystnar...')"></textarea>
+
+        <button type="button" id="btn-taxi-generate-all" class="btn" style="background:linear-gradient(135deg, #ec4899, #f59e0b); color:#090d16;" onclick="window.runTaxiArtAndProfile()">
+          🎨 Måla min berättelse &amp; Ge mig Baksätes-Profilen ➔
+        </button>
+        <p id="taxi-ai-progress" style="font-size:0.82rem; color:#38bdf8; text-align:center; margin-top:8px; display:none;"></p>
+      </div>
+    </section>
+
+    <!-- STEG 6: AI:NS MÅLNING + UNDERHÅLLANDE PROFILERING + DELA TILL SIG SJÄLV ELLER EN VÄN -->
+    <section id="stage-6" class="stage-view">
+      <div class="card" style="border-top: 3px solid #f59e0b;">
+        <span class="status-pill" style="background:rgba(16,185,129,0.2); color:#6ee7b7; border-color:#10b981;">🎉 Din Baksätes-Spegling är klar!</span>
+        <h2>AI:ns Målning &amp; Din Snabbprofil</h2>
+
+        <div class="disclaimer-banner">
+          🎈 <strong>Ta detta med en stor nypa salt och glimten i ögat!</strong> Det här är en lekfull 3-minuters smakbit i taxin (ingen psykologisk diagnos eller vetenskapligt facit). I fullversionen av <strong>Relationspiloten</strong> görs en betydligt djupare profilering över 16–35 rundor där du kan matchas anonymt med andra.
+        </div>
+
+        <div style="background:#0d121d; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:0.8rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">🎨 Så här målade AI:n känslan i det du berättade:</div>
+          <div id="taxi-artwork-slot" style="width:100%; border-radius:10px; overflow:hidden; background:#080b12; border:1px solid rgba(255,255,255,0.1);"></div>
+          <p id="taxi-artwork-caption" style="font-size:0.84rem; color:#cbd5e1; font-style:italic; margin:8px 0 0 0;"></p>
+        </div>
+
+        <div id="taxi-profile-output"></div>
+
+        <!-- DELA / SKICKA TILL SIG SJÄLV ELLER EN VÄN + LÄNK TILL RELATIONSPILOTEN -->
+        <div style="background:#0d1422; border:1.5px solid #38bdf8; border-radius:14px; padding:16px; margin-top:16px;">
+          <h3 style="margin:0 0 6px 0; font-size:1.02rem; color:#fff;">📲 Spara ditt resultat eller skicka till en vän!</h3>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 10px 0;">
+            Eftersom ingenting sparas i taxin kan du skicka profilen + länken till hela <strong>Relationspiloten</strong> direkt till dig själv eller någon du är nyfiken på:
+          </p>
+
+          <label style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Länk till hela Relationspiloten:</label>
+          <input type="text" id="rp-full-url-input" value="https://relationspiloten.pages.dev" readonly onclick="this.select()" style="margin-bottom:8px; font-family:monospace; font-size:0.85rem; color:#6ee7b7;">
+
+          <div class="share-grid">
+            <button type="button" class="btn" style="margin:0; padding:11px; font-size:0.86rem;" onclick="window.nativeShareTaxiResult()">
+              📤 Dela / Skicka (SMS, WhatsApp, AirDrop)
+            </button>
+            <button type="button" class="btn btn-secondary" style="margin:0; padding:11px; font-size:0.86rem; border-color:#38bdf8; color:#38bdf8;" onclick="window.copyTaxiResultAndLink()">
+              📋 Kopiera resultat &amp; länk
+            </button>
+            <button type="button" class="btn btn-secondary" style="margin:0; padding:11px; font-size:0.86rem;" onclick="window.smsTaxiResult()">
+              💬 Öppna som SMS
+            </button>
+            <button type="button" class="btn btn-secondary" style="margin:0; padding:11px; font-size:0.86rem;" onclick="window.emailTaxiResult()">
+              ✉️ Skicka via E-post
+            </button>
+          </div>
+
+          <a id="btn-open-full-rp" href="https://relationspiloten.pages.dev" target="_blank" rel="noopener" class="btn" style="margin-top:12px; background:linear-gradient(135deg, #f59e0b, #10b981); color:#090d16;">
+            🧭 Öppna hela Relationspiloten nu ➔
+          </a>
+        </div>
+
+        <button type="button" class="btn btn-secondary" style="margin-top:12px;" onclick="window.restartTaxiExpress()">
+          🔄 Börja om för nästa passagerare
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURATION & SUPABASE BUCKET-KOPPLING
+    // =========================================================================
+    const SUPABASE_URL = "https://ydmfcogwrhcbvooinftu.supabase.co";
+    const WORKER_URL = "https://relationspiloten.mikaelno76.workers.dev";
+    const FULL_APP_URL = (window.location.origin && window.location.origin.indexOf("http") === 0)
+      ? window.location.origin
+      : "https://relationspiloten.pages.dev";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlInp = document.getElementById("rp-full-url-input");
+      if (urlInp) urlInp.value = FULL_APP_URL;
+      const openBtn = document.getElementById("btn-open-full-rp");
+      if (openBtn) openBtn.href = FULL_APP_URL;
+    });
+
+    // =========================================================================
+    // GEMENSAM GRAFIK-, PARTIKEL- & HAPTIKMOTOR FÖR TUM-DRAG & SWIPE (rpThumbFx)
+    // =========================================================================
+    const rpThumbFx = (function() {
+      let canvas = null;
+      let ctx = null;
+      let particles = [];
+      let ripples = [];
+      let trail = [];
+      let tether = null;
+      let animId = null;
+      let lastVibeMs = 0;
+
+      function haptic(pattern) {
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            const now = performance.now();
+            if (typeof pattern === "number" && now - lastVibeMs < 35) return;
+            lastVibeMs = now;
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
+      function ensureCanvas() {
+        if (canvas && document.body.contains(canvas)) return;
+        canvas = document.createElement("canvas");
+        canvas.className = "rp-global-fx-canvas";
+        document.body.appendChild(canvas);
+        ctx = canvas.getContext("2d");
+        resize();
+        window.addEventListener("resize", resize);
+      }
+
+      function resize() {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function addSpark(x, y, color, count, speedMult) {
+        ensureCanvas();
+        const n = count || 2;
+        const sp = speedMult || 1;
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const v = (0.8 + Math.random() * 2.8) * sp;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: Math.cos(ang) * v,
+            vy: Math.sin(ang) * v - 0.4,
+            r: 2.2 + Math.random() * 3.0,
+            life: 1.0,
+            decay: 0.028 + Math.random() * 0.02,
+            color: color || "#fde68a"
+          });
+        }
+        if (particles.length > 120) particles.splice(0, particles.length - 120);
+        startLoop();
+      }
+
+      function addTrailPoint(x, y, color) {
+        ensureCanvas();
+        trail.push({ x: x, y: y, color: color || "#38bdf8", life: 1.0 });
+        if (trail.length > 22) trail.shift();
+        startLoop();
+      }
+
+      function setTether(x1, y1, x2, y2, color) {
+        ensureCanvas();
+        tether = { x1: x1, y1: y1, x2: x2, y2: y2, color: color || "#fde68a" };
+        startLoop();
+      }
+
+      function clearTether() {
+        tether = null;
+      }
+
+      function addBurst(x, y, color, maxR) {
+        ensureCanvas();
+        ripples.push({
+          x: x,
+          y: y,
+          r: 14,
+          maxR: maxR || 95,
+          alpha: 0.9,
+          color: color || "#fde68a"
+        });
+        addSpark(x, y, color || "#fde68a", 14, 1.7);
+        startLoop();
+      }
+
+      function startLoop() {
+        if (!animId) animId = requestAnimationFrame(render);
+      }
+
+      function render() {
+        animId = null;
+        if (!ctx || !canvas) return;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        if (tether) {
+          ctx.save();
+          const grad = ctx.createLinearGradient(tether.x1, tether.y1, tether.x2, tether.y2);
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.05)");
+          grad.addColorStop(0.5, tether.color);
+          grad.addColorStop(1, "#ffffff");
+          ctx.beginPath();
+          ctx.moveTo(tether.x1, tether.y1);
+          const midX = (tether.x1 + tether.x2) / 2;
+          const midY = (tether.y1 + tether.y2) / 2 - 12;
+          ctx.quadraticCurveTo(midX, midY, tether.x2, tether.y2);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.shadowColor = tether.color;
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (trail.length >= 2) {
+          ctx.save();
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = p1.color;
+            ctx.globalAlpha = Math.max(0, p1.life * (i / trail.length) * 0.65);
+            ctx.lineWidth = 2 + (i / trail.length) * 8;
+            ctx.lineCap = "round";
+            ctx.shadowColor = p1.color;
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        for (let i = trail.length - 1; i >= 0; i--) {
+          trail[i].life -= 0.07;
+          if (trail[i].life <= 0) trail.splice(i, 1);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += (rp.maxR - rp.r) * 0.16 + 1.8;
+          rp.alpha *= 0.90;
+          if (rp.alpha < 0.03 || rp.r >= rp.maxR) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = rp.color;
+          ctx.globalAlpha = rp.alpha;
+          ctx.lineWidth = 3.0;
+          ctx.shadowColor = rp.color;
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.5, p.r * p.life), 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (tether || trail.length > 0 || ripples.length > 0 || particles.length > 0) {
+          animId = requestAnimationFrame(render);
+        }
+      }
+
+      return { haptic, addSpark, addTrailPoint, setTether, clearTether, addBurst };
+    })();
+    window.rpThumbFx = rpThumbFx;
+
+    // =========================================================================
+    // LINJÄR NAVIGATION MELLAN DE 6 STEGEN
+    // =========================================================================
+    const STAGE_LABELS = [
+      "Välkommen ombord",
+      "Steg 1/5: Mini-Rollspel",
+      "Steg 2/5: 360° Extrema Ansikten",
+      "Steg 3/5: Musik-Seismograf",
+      "Steg 4/5: Utmanande Konst & Form",
+      "Steg 5/5: Berätta ➔ AI-Målning",
+      "Klar: Din Baksätes-Profil!"
+    ];
+
+    function goToStage(num) {
+      document.querySelectorAll(".stage-view").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById("stage-" + num);
+      if (target) target.classList.add("active");
+
+      if (num === 2) document.body.classList.add("lock-scroll");
+      else document.body.classList.remove("lock-scroll");
+
+      for (let i = 1; i <= 6; i++) {
+        const seg = document.getElementById("step-seg-" + i);
+        if (!seg) continue;
+        seg.className = "stepper-seg" + (i < num ? " done" : (i === num ? " active" : ""));
+      }
+      document.getElementById("stepper-stage-name").textContent = STAGE_LABELS[num] || "";
+      document.getElementById("stepper-stage-num").textContent = num === 0 ? "3 min • 100% anonymt" : ("Del " + Math.min(num, 5) + " av 5");
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    // Samlad telemetri för hela baksätesturen
+    let taxiSessionLog = {
+      roleplayChoices: [],
+      faceSwipes: [],
+      musicSeismograph: { trackName: "", loops: 0, waves: 0, zigzags: 0, warmPct: 100, meanHeightPct: 50 },
+      somaticChoices: [],
+      voiceTheme: "",
+      voiceText: "",
+      shareSummaryText: ""
+    };
+
+    // =========================================================================
+    // STEG 1: 3 SNABBA RONDER ROLLSPEL (INGEN VÄNTETID, RAPP DRAMATURGI)
+    // =========================================================================
+    const TAXI_ROLEPLAY_ROUNDS = [
+      {
+        round: 1,
+        title: "Runda 1 av 3: Sista nattfärjan & larmet",
+        scene: "Ni befinner er på däck på sista skärgårdsfärjan i snöblandat regn när maskinen tvärdör. Kaptenen meddelar att bara EN livbåt kan firas ner direkt – resten måste vänta i 4 timmar utan värme. Din kompanjon Alex drar dig i armen: ”Jag känner styrman, vi kan smita förbi kön genom maskinrummet nu direkt!”",
+        options: [
+          { id: "A", trait: "Pragmatisk lojalitet & snabb handling", text: "”Vi tar chansen, Alex – men vi tar med oss den frusna barnfamiljen bredvid oss också.”" },
+          { id: "B", trait: "Principfast rättvisa & gränssättning", text: "”Glöm det. Jag tänker inte tränga mig före i en kris. Vi stannar och organiserar filtar på däck.”" },
+          { id: "C", trait: "Kalkylerande allians & överlevnadsfokus", text: "”Håll tyst så ingen hör! Visa vägen direkt, vi löser vår egen säkerhet först.”" }
+        ]
+      },
+      {
+        round: 2,
+        title: "Runda 2 av 3: Den låsta dörren & sveket",
+        scene: "Nere vid proviantförrådet upptäcker du att Alex i smyg har stoppat på sig färjans enda satellittelefon och nödradio för att sälja eller ha som eget förhandlingskort i land. När du konfronterar Alex blir hen defensiv: ”Sluta leka helgon! Utan mig hade du stått kvar i snöstormen!”",
+        options: [
+          { id: "A", trait: "Konfrontativ skärpa & noll tolerans mot spel", text: "”Lägg tillbaka radion nu, annars går jag raka vägen till kaptenen. Jag samarbetar inte med tjuvar.”" },
+          { id: "B", trait: "Diplomatisk de-eskalering & taktisk fokus", text: "”Okej, sänk rösten. Vi använder telefonen för att få hit sjöräddningen nu, sen glömmer vi hur du fick tag i den.”" },
+          { id: "C", trait: "Emotionell spegling & sårbar nyfikenhet", text: "”Varför är du så livrädd för att lita på folk, Alex? Ge mig telefonen så ringer vi tillsammans.”" }
+        ]
+      },
+      {
+        round: 3,
+        title: "Runda 3 av 3: Sista platsen i strålkastarljuset",
+        scene: "Sjöräddningens helikopter hovrar äntligen över akterdäck. Ytbärgaren pekar på er två: ”En av er kan vinschas upp nu i sista lyftet, den andra måste vänta en timme i kylan tills vi tankat!” Alex ser på dig med uppspärrade ögon och skakande händer.",
+        options: [
+          { id: "A", trait: "Beskyddande självuppoffring", text: "Jag knuffar fram Alex till selen: ”Åk du. Du fryser mer än jag – men se till att det finns varmt kaffe när jag landar!”" },
+          { id: "B", trait: "Orädd självbevarelsedrift", text: "Jag krokar fast mig själv: ”Efter turerna med radion litar jag mer på att jag leder räddningen från land. Vi ses om en timme!”" },
+          { id: "C", trait: "Kompromisslös samhörighet", text: "Jag vinkar fram en skadad äldre passagerare istället: ”Ta henne! Jag och Alex stannar kvar på däck tillsammans.”" }
+        ]
+      }
+    ];
+
+    let currentRpIdx = 0;
+
+    function startStep1Roleplay() {
+      rpThumbFx.haptic(10);
+      currentRpIdx = 0;
+      taxiSessionLog.roleplayChoices = [];
+      goToStage(1);
+      renderTaxiRoleplayRound();
+    }
+    window.startStep1Roleplay = startStep1Roleplay;
+
+    function renderTaxiRoleplayRound() {
+      const r = TAXI_ROLEPLAY_ROUNDS[currentRpIdx];
+      document.getElementById("rp-round-pill").textContent = "Runda " + r.round + " / 3";
+      document.getElementById("rp-title").textContent = r.title;
+      document.getElementById("rp-scene-text").textContent = r.scene;
+
+      const box = document.getElementById("rp-choices");
+      box.innerHTML = "";
+      r.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-choice";
+        btn.innerHTML = "<strong>" + opt.id + ".</strong><span>" + opt.text + "</span>";
+        btn.addEventListener("click", (ev) => {
+          rpThumbFx.haptic(12);
+          rpThumbFx.addBurst(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, "#38bdf8", 80);
+          taxiSessionLog.roleplayChoices.push({
+            round: r.round,
+            choiceId: opt.id,
+            trait: opt.trait,
+            text: opt.text
+          });
+          currentRpIdx++;
+          if (currentRpIdx < TAXI_ROLEPLAY_ROUNDS.length) {
+            renderTaxiRoleplayRound();
+          } else {
+            startStep2Faces();
+          }
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // STEG 2: 6 EXTREMA ANSIKTEN (HETA/SEXIGA + UDDA/VÄSEN, NOLL MELLANMJÖLK!)
+    // =========================================================================
+    const TAXI_EXTREME_FACES = [
+      { id: "B10", file: "b10", title: "Den elektriska blicken", sub: "Rå fysisk laddning • Orädd intimitet • Hög puls", emoji: "🔥" },
+      { id: "B4",  file: "b4",  title: "Den gåtfulla förföraren", sub: "Mörk sensualitet • Farlig dragningskraft • Intensiv", emoji: "🖤" },
+      { id: "D7",  file: "d7",  title: "Orksoldatens hemliga tår", sub: "Brutal stridsärrad krigare • En tår av djup sårbarhet", emoji: "🧌" },
+      { id: "B12", file: "b12", title: "Den eldiga provokatören", sub: "Omedelbar hetta • Varm dominans • Gnistrande", emoji: "💋" },
+      { id: "X1",  file: "x1",  title: "Isdrottningen", sub: "Hypnotisk perfektion • Kylig dominans • Farligt leende", emoji: "🧊" },
+      { id: "D1",  file: "d1",  title: "Bergtrollets ömhet", sub: "Grov uråldrig fysionomi • Bottenlös hjärtevärme", emoji: "🪨" }
+    ];
+
+    let faceIdx = 0;
+    let faceShownAt = 0;
+    let swipeDragging = false;
+    let swipeStartX = 0, swipeStartY = 0, swipeDX = 0, swipeDY = 0;
+    let swipeListenersBound = false;
+
+    function startStep2Faces() {
+      faceIdx = 0;
+      taxiSessionLog.faceSwipes = [];
+      goToStage(2);
+      initTaxiSwipeEvents();
+      loadTaxiFaceCard();
+    }
+
+    function loadTaxiFaceCard() {
+      if (faceIdx >= TAXI_EXTREME_FACES.length) {
+        startStep3Music();
+        return;
+      }
+      const item = TAXI_EXTREME_FACES[faceIdx];
+      document.getElementById("swipe-counter").textContent = (faceIdx + 1) + " / " + TAXI_EXTREME_FACES.length;
+      document.getElementById("taxi-swipe-title").textContent = item.title;
+      document.getElementById("taxi-swipe-sub").textContent = item.sub;
+
+      const cardEl = document.getElementById("taxi-swipe-card");
+      cardEl.style.transition = "transform 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease";
+      cardEl.style.transform = "translate3d(0,0,0) rotate(0deg)";
+      cardEl.style.opacity = "1";
+      cardEl.style.boxShadow = "0 14px 34px rgba(0,0,0,0.65)";
+      document.getElementById("taxi-emotion-pill").classList.remove("visible");
+
+      const imgEl = document.getElementById("taxi-swipe-img");
+      const fbEl = document.getElementById("taxi-swipe-fallback");
+      imgEl.style.display = "none";
+      fbEl.style.display = "flex";
+      fbEl.innerHTML = '<div style="font-size:3.2rem; margin-bottom:8px;">' + item.emoji + '</div>' +
+        '<strong style="color:#fff; font-size:1.05rem;">' + item.title + '</strong>' +
+        '<span style="color:#cbd5e1; font-size:0.8rem; margin-top:4px;">' + item.sub + '</span>';
+
+      const exts = [".jfif", ".jpg", ".png", ".webp", ".JPG"];
+      const folders = [
+        SUPABASE_URL + "/storage/v1/object/public/arketyper/",
+        SUPABASE_URL + "/storage/v1/object/public/arketyper/Untitled%20folder/"
+      ];
+      const candidates = [];
+      folders.forEach(f => exts.forEach(e => {
+        candidates.push(f + item.file.toLowerCase() + e);
+        candidates.push(f + item.file.toUpperCase() + e);
+      }));
+
+      let cIdx = 0;
+      function tryNext() {
+        if (cIdx >= candidates.length) return;
+        const url = candidates[cIdx++];
+        imgEl.onload = () => {
+          fbEl.style.display = "none";
+          imgEl.style.display = "block";
+        };
+        imgEl.onerror = tryNext;
+        imgEl.src = url;
+      }
+      tryNext();
+      faceShownAt = performance.now();
+    }
+
+    function eval360Direction(dx, dy) {
+      const dist = Math.hypot(dx, dy);
+      const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+      if (angle >= 245 && angle < 295) return { dist, angle, label: "🌱 Tillit & Trygghet (Upp)", hue: 140 };
+      if (angle >= 295 && angle < 340) return { dist, angle, label: "💛 Trygg Förälskelse (Nordost)", hue: 45 };
+      if (angle >= 340 || angle < 25)  return { dist, angle, label: "🔥 Het Kemi & Attraktion (Höger)", hue: 10 };
+      if (angle >= 25 && angle < 70)   return { dist, angle, label: "⚡ Farlig Attraktion (Sydost)", hue: 320 };
+      if (angle >= 70 && angle < 115)  return { dist, angle, label: "⚠️ Varning / Obehag (Ner)", hue: 275 };
+      if (angle >= 115 && angle < 205) return { dist, angle, label: "❄️ Kyla / Distans (Vänster)", hue: 205 };
+      return { dist, angle, label: "🤝 Nyfiken Vänzon (Nordväst)", hue: 175 };
+    }
+
+    function initTaxiSwipeEvents() {
+      if (swipeListenersBound) return;
+      swipeListenersBound = true;
+      const cardEl = document.getElementById("taxi-swipe-card");
+      const pill = document.getElementById("taxi-emotion-pill");
+
+      cardEl.addEventListener("pointerdown", (e) => {
+        if (faceIdx >= TAXI_EXTREME_FACES.length) return;
+        swipeDragging = true;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeDX = 0;
+        swipeDY = 0;
+        cardEl.style.transition = "none";
+        rpThumbFx.haptic(6);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!swipeDragging) return;
+        swipeDX = e.clientX - swipeStartX;
+        swipeDY = e.clientY - swipeStartY;
+        const info = eval360Direction(swipeDX, swipeDY);
+        cardEl.style.transform = "translate3d(" + swipeDX + "px, " + swipeDY + "px, 0) rotate(" + (swipeDX / 16) + "deg)";
+
+        if (info.dist > 24) {
+          const col = "hsl(" + info.hue + ", 90%, 60%)";
+          rpThumbFx.addTrailPoint(e.clientX, e.clientY, col);
+          if (info.dist > 55 && Math.random() < 0.4) rpThumbFx.addSpark(e.clientX, e.clientY, col, 1, 0.9);
+          cardEl.style.boxShadow = "0 12px 34px hsla(" + info.hue + ", 90%, 55%, 0.7)";
+          pill.textContent = info.label;
+          pill.style.borderColor = col;
+          pill.classList.add("visible");
+        } else {
+          pill.classList.remove("visible");
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!swipeDragging) return;
+        swipeDragging = false;
+        const info = eval360Direction(swipeDX, swipeDY);
+        if (info.dist > 85) {
+          const latencyMs = Math.round(performance.now() - faceShownAt);
+          const col = "hsl(" + info.hue + ", 90%, 60%)";
+          rpThumbFx.haptic([12, 24, 10]);
+          rpThumbFx.addBurst(swipeStartX + swipeDX * 0.6, swipeStartY + swipeDY * 0.6, col, 105);
+
+          const item = TAXI_EXTREME_FACES[faceIdx];
+          taxiSessionLog.faceSwipes.push({
+            id: item.id,
+            title: item.title,
+            direction: info.label,
+            angle: Math.round(info.angle),
+            latencyMs: latencyMs
+          });
+
+          const rad = info.angle * Math.PI / 180;
+          cardEl.style.transition = "transform 0.26s ease, opacity 0.26s ease";
+          cardEl.style.transform = "translate3d(" + (Math.cos(rad) * 500) + "px, " + (Math.sin(rad) * 500) + "px, 0)";
+          cardEl.style.opacity = "0";
+          setTimeout(() => {
+            faceIdx++;
+            loadTaxiFaceCard();
+          }, 230);
+        } else {
+          cardEl.style.transition = "transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+          cardEl.style.transform = "translate3d(0,0,0) rotate(0deg)";
+          cardEl.style.boxShadow = "0 14px 34px rgba(0,0,0,0.65)";
+          pill.classList.remove("visible");
+        }
+      });
+    }
+
+    // =========================================================================
+    // STEG 3: MUSIK & KÄNSLO-SEISMOGRAF (TAXI_HOOK_1..3 MED FALLBACK)
+    // =========================================================================
+    const TAXI_MUSIC_TRACKS = [
+      {
+        name: "taxi_hook_1.mp3 (Mörk Midnattspuls & Bas)",
+        urls: [
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/taxi_hook_1.mp3",
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/bed3.mp3"
+        ]
+      },
+      {
+        name: "taxi_hook_2.mp3 (Kinematisk Stråkstorm)",
+        urls: [
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/taxi_hook_2.mp3",
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/bed2.mp3"
+        ]
+      },
+      {
+        name: "taxi_hook_3.mp3 (Hes Rökig Soul & Kontrabas)",
+        urls: [
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/taxi_hook_3.mp3",
+          SUPABASE_URL + "/storage/v1/object/public/stimuli/v4.mp3"
+        ]
+      }
+    ];
+
+    let activeTrackIdx = 0;
+    let seismoActive = false;
+    let seismoTimer = null;
+    let seismoSec = 0;
+    let seismoValence = "WARM_SAFE";
+    let seismoX = 0.3, seismoY = 0;
+    let seismoTrail = [];
+    let seismoLoops = 0, seismoWaves = 0, seismoZigzags = 0;
+    let seismoWarmCount = 0, seismoTotalCount = 0, seismoHeightSum = 0;
+    let lastSpx = null, lastSpy = null, lastSAngle = null, accumSAngle = 0, lastWaveY = null, lastVDir = 0;
+    let seismoBound = false;
+
+    function startStep3Music() {
+      goToStage(3);
+      initTaxiSeismoEvents();
+      selectTaxiMusicTrack(0);
+    }
+
+    function selectTaxiMusicTrack(idx) {
+      activeTrackIdx = idx;
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById("btn-track-" + i);
+        if (b) b.className = "track-pill-btn" + (i === idx ? " active" : "");
+      });
+      const tr = TAXI_MUSIC_TRACKS[idx];
+      taxiSessionLog.musicSeismograph.trackName = tr.name;
+
+      const audioEl = document.getElementById("taxi-audio-el");
+      if (audioEl) {
+        let uIdx = 0;
+        audioEl.onerror = () => {
+          uIdx++;
+          if (uIdx < tr.urls.length) audioEl.src = tr.urls[uIdx];
+        };
+        audioEl.src = tr.urls[0];
+      }
+      rpThumbFx.haptic(8);
+    }
+    window.selectTaxiMusicTrack = selectTaxiMusicTrack;
+
+    function setTaxiValence(mode) {
+      seismoValence = mode;
+      document.getElementById("taxi-val-warm").className = "val-btn" + (mode === "WARM_SAFE" ? " active-warm" : "");
+      document.getElementById("taxi-val-tense").className = "val-btn" + (mode === "TENSE_THREAT" ? " active-tense" : "");
+      rpThumbFx.haptic(10);
+    }
+    window.setTaxiValence = setTaxiValence;
+
+    function initTaxiSeismoEvents() {
+      if (seismoBound) return;
+      seismoBound = true;
+      const pad = document.getElementById("taxi-seismo-pad");
+      const canvas = document.getElementById("taxi-seismo-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function updatePos(e) {
+        const rect = pad.getBoundingClientRect();
+        const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+        seismoX = Math.max(-1, Math.min(1, ((cx - rect.left) / rect.width) * 2 - 1));
+        seismoY = Math.max(-1, Math.min(1, 1 - ((cy - rect.top) / rect.height) * 2));
+
+        const puck = document.getElementById("taxi-seismo-puck");
+        puck.style.left = (((seismoX + 1) / 2) * 100) + "%";
+        puck.style.top = (((1 - seismoY) / 2) * 100) + "%";
+        const col = seismoValence === "TENSE_THREAT" ? "#c084fc" : "#10b981";
+        puck.style.boxShadow = "0 0 24px " + col;
+
+        const px = ((seismoX + 1) / 2) * canvas.width;
+        const py = ((1 - seismoY) / 2) * canvas.height;
+
+        if (lastSpx !== null) {
+          const dx = px - lastSpx, dy = py - lastSpy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 2) {
+            const ang = Math.atan2(dy, dx);
+            if (lastSAngle !== null) {
+              let dA = ang - lastSAngle;
+              while (dA > Math.PI) dA -= Math.PI * 2;
+              while (dA < -Math.PI) dA += Math.PI * 2;
+              if (Math.abs(dA) < 2.2) {
+                accumSAngle += dA;
+                if (Math.abs(accumSAngle) >= Math.PI * 1.85) {
+                  accumSAngle = 0;
+                  seismoLoops++;
+                  rpThumbFx.haptic(12);
+                  rpThumbFx.addBurst(cx, cy, col, 80);
+                }
+              } else if (dist > 7) {
+                seismoZigzags++;
+                rpThumbFx.haptic(6);
+              }
+            }
+            lastSAngle = ang;
+            if (lastWaveY === null) lastWaveY = py;
+            if (Math.abs(py - lastWaveY) > 14) {
+              const dir = py > lastWaveY ? 1 : -1;
+              if (lastVDir !== 0 && dir !== lastVDir) seismoWaves++;
+              lastVDir = dir;
+              lastWaveY = py;
+            }
+          }
+        }
+        lastSpx = px;
+        lastSpy = py;
+        document.getElementById("taxi-seismo-stats").textContent =
+          "🌀 " + seismoLoops + " cirklar · 〰️ " + seismoWaves + " vågor · ⚡ " + seismoZigzags + " kast";
+      }
+
+      pad.addEventListener("pointerdown", (e) => {
+        seismoActive = true;
+        lastSpx = null;
+        lastSpy = null;
+        rpThumbFx.haptic(8);
+        updatePos(e);
+        const audioEl = document.getElementById("taxi-audio-el");
+        if (audioEl && audioEl.paused) {
+          audioEl.play().catch(() => {});
+        }
+        if (!seismoTimer) {
+          seismoTimer = setInterval(() => {
+            seismoSec = Number((seismoSec + 0.1).toFixed(1));
+            document.getElementById("seismo-timer").textContent =
+              "00:" + String(Math.min(25, Math.floor(seismoSec))).padStart(2, "0") + " / 00:25";
+
+            for (let i = seismoTrail.length - 1; i >= 0; i--) {
+              seismoTrail[i].x -= 3.2;
+              if (seismoTrail[i].x < -10) seismoTrail.splice(i, 1);
+            }
+            const px = ((seismoX + 1) / 2) * canvas.width;
+            const py = ((1 - seismoY) / 2) * canvas.height;
+            const col = seismoValence === "TENSE_THREAT" ? "#c084fc" : "#10b981";
+            seismoTrail.push({ x: px, y: py, col: col });
+
+            seismoTotalCount++;
+            if (seismoValence === "WARM_SAFE") seismoWarmCount++;
+            seismoHeightSum += Math.round(((seismoY + 1) / 2) * 100);
+            document.getElementById("taxi-seismo-samples").textContent = seismoTotalCount + " mätpunkter";
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (seismoTrail.length >= 2) {
+              for (let i = 1; i < seismoTrail.length; i++) {
+                ctx.beginPath();
+                ctx.moveTo(seismoTrail[i - 1].x, seismoTrail[i - 1].y);
+                ctx.lineTo(seismoTrail[i].x, seismoTrail[i].y);
+                ctx.strokeStyle = seismoTrail[i].col;
+                ctx.lineWidth = 4;
+                ctx.lineCap = "round";
+                ctx.shadowColor = seismoTrail[i].col;
+                ctx.shadowBlur = 10;
+                ctx.stroke();
+              }
+            }
+          }, 100);
+        }
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!seismoActive) return;
+        updatePos(e);
+      });
+      window.addEventListener("pointerup", () => {
+        seismoActive = false;
+      });
+    }
+
+    function finishStep3Music() {
+      if (seismoTimer) { clearInterval(seismoTimer); seismoTimer = null; }
+      const audioEl = document.getElementById("taxi-audio-el");
+      if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+
+      taxiSessionLog.musicSeismograph = {
+        trackName: TAXI_MUSIC_TRACKS[activeTrackIdx].name,
+        loops: seismoLoops,
+        waves: seismoWaves,
+        zigzags: seismoZigzags,
+        warmPct: seismoTotalCount > 0 ? Math.round((seismoWarmCount / seismoTotalCount) * 100) : 100,
+        meanHeightPct: seismoTotalCount > 0 ? Math.round(seismoHeightSum / seismoTotalCount) : 58
+      };
+      rpThumbFx.haptic(12);
+      startStep4Somatic();
+    }
+    window.finishStep3Music = finishStep3Music;
+
+    // =========================================================================
+    // STEG 4: DE 5 MEST UTMANANDE SOMATISKA KONSTVERKEN (4 FÄRGER & 4 FORMER)
+    // =========================================================================
+    const TAXI_CHALLENGING_ARTWORKS = [
+      { file: "ba3", title: "1/5: Rostig taggtråd ur råbetong", sub: "Smärta, kyla & gränsförsvar", fallbackSvg: '<svg viewBox="0 0 240 240" width="190" height="190"><path d="M20 60 L220 180 M20 180 L220 60" stroke="#9ca3af" stroke-width="4"/><polygon points="80,85 95,55 105,95" fill="#ef4444"/><polygon points="145,115 168,90 160,138" fill="#dc2626"/></svg>' },
+      { file: "b60", title: "2/5: Tung Expressionistisk Kraftkropp", sub: "Massiv tyngd, muskelanspänning & rå närvaro", fallbackSvg: '<svg viewBox="0 0 240 240" width="190" height="190"><path d="M55 45 Q85 120 45 205 L195 205 Q155 120 185 45 Z" fill="rgba(217,119,6,0.35)" stroke="#f59e0b" stroke-width="4"/></svg>' },
+      { file: "b22", title: "3/5: Kubistisk Kurvig Silhuett", sub: "Brutna vinklar möter mjuk organisk volym", fallbackSvg: '<svg viewBox="0 0 240 240" width="190" height="190"><polygon points="120,30 185,95 155,205 85,205 55,95" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="3.5"/></svg>' },
+      { file: "h8",  title: "4/5: Rödkrita — Massivt Kraftgrepp", sub: "Grov hand i aktivt, kompromisslöst grepp", fallbackSvg: '<svg viewBox="0 0 240 240" width="190" height="190"><path d="M75 190 C65 130, 80 60, 120 55 C160 60, 175 130, 165 190 Z" fill="rgba(230,57,70,0.32)" stroke="#e63946" stroke-width="4"/></svg>' },
+      { file: "ba1", title: "5/5: Sensorisk Lust & Taktil Aptit", sub: "Moget bär mot mjuka läppar — ren närhet", fallbackSvg: '<svg viewBox="0 0 240 240" width="190" height="190"><circle cx="120" cy="120" r="62" fill="rgba(214,40,57,0.45)" stroke="#f4a261" stroke-width="3.5"/></svg>' }
+    ];
+
+    const TAXI_4_COLORS = [
+      { id: "COLOR_RUBY_SPARK", label: "Rubin", hex: "#D62839" },
+      { id: "COLOR_WARM_AMBER", label: "Bärnsten", hex: "#F4A261" },
+      { id: "COLOR_SAGE_CALM", label: "Salvia", hex: "#2A9D8F" },
+      { id: "COLOR_ELECTRIC_VIOLET", label: "Nattviol", hex: "#7209B7" }
+    ];
+
+    const TAXI_4_FORMS = [
+      { id: "FORM_CIRCLE", label: "Cirkel (Ro)", svg: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11.5" fill="none" stroke="#fcd34d" stroke-width="2.8"/><circle cx="18" cy="18" r="3.5" fill="#fcd34d" opacity="0.7"/></svg>' },
+      { id: "FORM_ORGANIC_WAVE", label: "Våg (Flöde)", svg: '<svg viewBox="0 0 36 36"><path d="M4 16 C10 7, 16 25, 22 14 C26 8, 30 18, 33 13" fill="none" stroke="#fcd34d" stroke-width="2.6" stroke-linecap="round"/><path d="M4 23 C10 14, 16 32, 22 21 C26 15, 30 25, 33 20" fill="none" stroke="#fcd34d" stroke-width="2.1" opacity="0.75" stroke-linecap="round"/></svg>' },
+      { id: "FORM_SPIRAL", label: "Spiral (Drag)", svg: '<svg viewBox="0 0 36 36"><path d="M18 18 m0 0 a2 2 0 1 0 4 0 a5 5 0 1 0 -9 0 a8.5 8.5 0 1 0 16 0 a12 12 0 1 0 -23 0" fill="none" stroke="#fcd34d" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+      { id: "FORM_SHARD", label: "Skärva (Taggar)", svg: '<svg viewBox="0 0 36 36"><polyline points="5,26 13,8 18,22 25,6 31,28" fill="none" stroke="#fcd34d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' }
+    ];
+
+    let somIdx = 0;
+    let somStep = 1;
+    let somSelectedColor = null;
+    let somDrag = null;
+    let somBound = false;
+
+    function startStep4Somatic() {
+      somIdx = 0;
+      taxiSessionLog.somaticChoices = [];
+      goToStage(4);
+      initTaxiSomaticDrag();
+      renderTaxiSomaticCard();
+    }
+
+    function setTaxiSomaticTint(hex, prog) {
+      const w = document.getElementById("taxi-tint-wash");
+      const g = document.getElementById("taxi-tint-glow");
+      const vp = document.getElementById("taxi-somatic-viewport");
+      if (!hex || prog <= 0.01) {
+        w.style.opacity = "0";
+        g.style.opacity = "0";
+        vp.style.boxShadow = "none";
+        return;
+      }
+      w.style.background = hex;
+      w.style.opacity = (prog * 0.68).toFixed(2);
+      g.style.background = "linear-gradient(180deg, " + hex + "99 0%, " + hex + "55 50%, " + hex + "bb 100%)";
+      g.style.opacity = (prog * 0.52).toFixed(2);
+      vp.style.boxShadow = "inset 0 0 38px " + hex;
+    }
+
+    function resetTaxiSomaticColor() {
+      somStep = 1;
+      somSelectedColor = null;
+      setTaxiSomaticTint(null, 0);
+      renderTaxiPluppButtons();
+    }
+    window.resetTaxiSomaticColor = resetTaxiSomaticColor;
+
+    function renderTaxiSomaticCard() {
+      if (somIdx >= TAXI_CHALLENGING_ARTWORKS.length) {
+        goToStage(5);
+        return;
+      }
+      const art = TAXI_CHALLENGING_ARTWORKS[somIdx];
+      document.getElementById("taxi-somatic-counter").textContent = (somIdx + 1) + " / " + TAXI_CHALLENGING_ARTWORKS.length;
+      document.getElementById("taxi-somatic-caption").innerHTML = "<strong>" + art.title + "</strong> — " + art.sub;
+
+      somStep = 1;
+      somSelectedColor = null;
+      setTaxiSomaticTint(null, 0);
+      document.getElementById("taxi-symbol-flash").classList.remove("visible");
+
+      const imgEl = document.getElementById("taxi-somatic-img");
+      const fbEl = document.getElementById("taxi-somatic-fallback");
+      imgEl.style.display = "none";
+      fbEl.style.display = "flex";
+      fbEl.innerHTML = art.fallbackSvg;
+
+      const exts = ["jpg", "png", "webp", "jfif"];
+      let eIdx = 0;
+      function tryExt() {
+        if (eIdx >= exts.length) return;
+        const url = SUPABASE_URL + "/storage/v1/object/public/stimuli/" + art.file + "." + exts[eIdx++];
+        imgEl.onload = () => { fbEl.style.display = "none"; imgEl.style.display = "block"; };
+        imgEl.onerror = tryExt;
+        imgEl.src = url;
+      }
+      tryExt();
+      renderTaxiPluppButtons();
+    }
+
+    function renderTaxiPluppButtons() {
+      const row = document.getElementById("taxi-plupp-row");
+      const instr = document.getElementById("taxi-plupp-instruction");
+      const resetBtn = document.getElementById("taxi-reset-color-btn");
+      row.innerHTML = "";
+
+      if (somStep === 1) {
+        instr.innerHTML = "⬆️ <strong>1. Färg:</strong> Dra upp en av de 4 färgerna i bilden!";
+        resetBtn.style.display = "none";
+        TAXI_4_COLORS.forEach((c, idx) => {
+          const d = document.createElement("div");
+          d.className = "somatic-plupp-item";
+          d.dataset.step = "1";
+          d.dataset.index = idx;
+          d.innerHTML = '<div class="somatic-plupp-circle" style="background:' + c.hex + ';"></div>' +
+            '<span class="somatic-plupp-lbl">' + c.label + '</span>';
+          row.appendChild(d);
+        });
+      } else {
+        instr.innerHTML = "⬆️ <strong>2. Form:</strong> Dra upp en av de 4 formerna — <em>tjoff!</em>";
+        resetBtn.style.display = "inline-block";
+        const hex = somSelectedColor ? somSelectedColor.hex : "#f59e0b";
+        TAXI_4_FORMS.forEach((f, idx) => {
+          const d = document.createElement("div");
+          d.className = "somatic-plupp-item";
+          d.dataset.step = "2";
+          d.dataset.index = idx;
+          d.innerHTML = '<div class="somatic-plupp-circle" style="border-color:' + hex + '; box-shadow:0 6px 18px ' + hex + '66;">' + f.svg + '</div>' +
+            '<span class="somatic-plupp-lbl">' + f.label.split(" ")[0] + '</span>';
+          row.appendChild(d);
+        });
+      }
+    }
+
+    function initTaxiSomaticDrag() {
+      if (somBound) return;
+      somBound = true;
+      const dock = document.getElementById("taxi-plupp-dock");
+      const cloneEl = document.getElementById("taxi-floating-clone");
+
+      dock.addEventListener("pointerdown", (e) => {
+        const itemEl = e.target.closest(".somatic-plupp-item");
+        if (!itemEl) return;
+        const step = Number(itemEl.dataset.step);
+        const idx = Number(itemEl.dataset.index);
+        const rect = itemEl.getBoundingClientRect();
+
+        somDrag = {
+          step: step,
+          index: idx,
+          startX: e.clientX,
+          startY: e.clientY,
+          originX: rect.left + rect.width / 2,
+          originY: rect.top + rect.height / 2,
+          thresholdReached: false,
+          itemEl: itemEl,
+          colorObj: step === 1 ? TAXI_4_COLORS[idx] : somSelectedColor,
+          formObj: step === 2 ? TAXI_4_FORMS[idx] : null
+        };
+
+        itemEl.classList.add("dragging-source");
+        rpThumbFx.haptic(8);
+
+        cloneEl.style.left = e.clientX + "px";
+        cloneEl.style.top = e.clientY + "px";
+        if (step === 1 && somDrag.colorObj) {
+          cloneEl.style.background = somDrag.colorObj.hex;
+          cloneEl.style.borderColor = "#fff";
+          cloneEl.style.boxShadow = "0 12px 32px rgba(0,0,0,0.8), 0 0 28px " + somDrag.colorObj.hex;
+          cloneEl.innerHTML = "";
+          setTaxiSomaticTint(somDrag.colorObj.hex, 0.35);
+        } else if (step === 2 && somDrag.formObj) {
+          const hex = (somSelectedColor && somSelectedColor.hex) || "#fde68a";
+          cloneEl.style.background = "#141b29";
+          cloneEl.style.borderColor = hex;
+          cloneEl.style.boxShadow = "0 12px 32px rgba(0,0,0,0.8), 0 0 28px " + hex;
+          cloneEl.innerHTML = somDrag.formObj.svg;
+        }
+        cloneEl.style.display = "flex";
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!somDrag) return;
+        cloneEl.style.left = e.clientX + "px";
+        cloneEl.style.top = e.clientY + "px";
+
+        const fxColor = (somDrag.colorObj && somDrag.colorObj.hex) || "#fde68a";
+        rpThumbFx.setTether(somDrag.originX, somDrag.originY, e.clientX, e.clientY, fxColor);
+        rpThumbFx.addTrailPoint(e.clientX, e.clientY, fxColor);
+        if (Math.random() < 0.45) rpThumbFx.addSpark(e.clientX, e.clientY, fxColor, 1, 0.85);
+
+        const upPx = Math.max(0, somDrag.startY - e.clientY);
+        if (upPx >= 18 && !somDrag.thresholdReached) {
+          somDrag.thresholdReached = true;
+          rpThumbFx.haptic(6);
+        }
+        if (somDrag.step === 1 && somDrag.colorObj) {
+          setTaxiSomaticTint(somDrag.colorObj.hex, Math.min(1, 0.35 + (upPx / 75) * 0.65));
+        }
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!somDrag) return;
+        const d = somDrag;
+        somDrag = null;
+        rpThumbFx.clearTether();
+        if (d.itemEl) d.itemEl.classList.remove("dragging-source");
+        cloneEl.style.display = "none";
+
+        const upPx = d.startY - e.clientY;
+        const moveDist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+        if (upPx >= 18 || moveDist < 12) {
+          const vp = document.getElementById("taxi-somatic-viewport").getBoundingClientRect();
+          const tx = vp.left + vp.width / 2;
+          const ty = vp.top + vp.height / 2;
+          const fxColor = (d.colorObj && d.colorObj.hex) || "#fde68a";
+
+          if (d.step === 1) {
+            rpThumbFx.haptic(14);
+            rpThumbFx.addBurst(tx, ty, fxColor, 90);
+            somSelectedColor = d.colorObj;
+            somStep = 2;
+            setTaxiSomaticTint(somSelectedColor.hex, 1.0);
+            renderTaxiPluppButtons();
+          } else {
+            rpThumbFx.haptic([14, 28, 18]);
+            rpThumbFx.addBurst(tx, ty, fxColor, 125);
+            const flash = document.getElementById("taxi-symbol-flash");
+            const flashCircle = document.getElementById("taxi-symbol-flash-circle");
+            flashCircle.style.borderColor = fxColor;
+            flashCircle.innerHTML = d.formObj.svg;
+            flash.classList.add("visible");
+
+            taxiSessionLog.somaticChoices.push({
+              artwork: TAXI_CHALLENGING_ARTWORKS[somIdx].title,
+              color: somSelectedColor.label,
+              form: d.formObj.label
+            });
+
+            setTimeout(() => {
+              somIdx++;
+              renderTaxiSomaticCard();
+            }, 210);
+          }
+        } else if (d.step === 1) {
+          setTaxiSomaticTint(null, 0);
+        }
+      });
+    }
+
+    // =========================================================================
+    // STEG 5 & 6: RÖST/TEXT -> AI-MÅLNING + UNDERHÅLLANDE BAKSÄTES-PROFILERING
+    // =========================================================================
+    let taxiRecorder = null;
+    let taxiAudioChunks = [];
+    let taxiAudioBlob = null;
+
+    function toggleTaxiVoiceRecord() {
+      const btn = document.getElementById("btn-taxi-record");
+      const status = document.getElementById("taxi-voice-status");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = "Skriv ett par ord i textrutan nedan istället!";
+        return;
+      }
+      if (taxiRecorder && taxiRecorder.state === "recording") {
+        taxiRecorder.stop();
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        taxiAudioChunks = [];
+        taxiAudioBlob = null;
+        taxiRecorder = new MediaRecorder(stream);
+        taxiRecorder.ondataavailable = e => { if (e.data.size > 0) taxiAudioChunks.push(e.data); };
+        taxiRecorder.onstop = () => {
+          taxiAudioBlob = new Blob(taxiAudioChunks, { type: "audio/webm" });
+          status.textContent = "✅ Röstinspelning klar! Tryck på knappen nedan så målar AI:n.";
+          stream.getTracks().forEach(t => t.stop());
+          btn.textContent = "🎙️ Spela in igen";
+        };
+        taxiRecorder.start();
+        rpThumbFx.haptic(10);
+        btn.textContent = "⏹️ Stoppa inspelning";
+        status.textContent = "🔴 Spelar in... Berätta fritt i 15–20 sekunder!";
+        setTimeout(() => { if (taxiRecorder && taxiRecorder.state === "recording") taxiRecorder.stop(); }, 25000);
+      }).catch(() => {
+        status.textContent = "Kunde inte starta mikrofon – skriv en rad i textrutan nedan!";
+      });
+    }
+    window.toggleTaxiVoiceRecord = toggleTaxiVoiceRecord;
+
+    function blobToBase64(blob) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onloadend = () => resolve((r.result || "").split(",")[1] || "");
+        r.readAsDataURL(blob);
+      });
+    }
+
+    async function runTaxiArtAndProfile() {
+      const theme = document.getElementById("taxi-voice-theme").value;
+      const textVal = document.getElementById("taxi-voice-text").value.trim();
+      const progEl = document.getElementById("taxi-ai-progress");
+      const btn = document.getElementById("btn-taxi-generate-all");
+
+      taxiSessionLog.voiceTheme = theme;
+      taxiSessionLog.voiceText = textVal || "(Röstinspelning i baksätet)";
+
+      btn.disabled = true;
+      progEl.style.display = "block";
+      progEl.textContent = "🎨 AI:n målar din berättelse och sammanställer din baksätes-profil...";
+      rpThumbFx.haptic(14);
+
+      const systemPrompt =
+        "Du är AI-konstnär och skarp, varm och underhållande profilanalytiker för 'Relationspiloten — Baksätes-Express' i en Uber-taxi.\n" +
+        "Passageraren har precis kört en 3-minuters smakbit i 5 steg (Rollspel, 360° Extrema ansikten, Känslo-Seismograf, Utmanande konst med 4 färger/4 former samt en kort berättelse).\n\n" +
+        "Returnera ENDAST giltig JSON i exakt detta format:\n" +
+        "{\n" +
+        '  "svgArtwork": "<svg viewBox=\'0 0 500 320\' xmlns=\'http://www.w3.org/2000/svg\'>...(minst 10 snygga färggradienter, cirklar, vågor och symboliska silhuetter som tolkar passagerarens berättelse och färgval)...</svg>",\n' +
+        '  "artCaption": "1-2 meningar som förklarar vad du hörde i passagerarens berättelse och varför du målade bilden så här.",\n' +
+        '  "archetypeTitle": "Ett slagkraftigt, charmigt arketypnamn (t.ex. \'Den Orädda Stormnavigatören med Smaragdpuls\')",\n' +
+        '  "roleplayInsight": "2 rappa meningar om hur passageraren agerade i de 3 rollspelsrundorna på nattfärjan.",\n' +
+        '  "attractionAndArtInsight": "2 rappa meningar om vad ansiktssvepen, musik-seismografen och de 4 färgerna/formerna avslöjar om passagerarens dragningskraft och nervsystem.",\n' +
+        '  "dreamMatch": "1-2 meningar med glimten i ögat om vilken typ av människa passageraren klickar allra bäst med."\n' +
+        "}";
+
+      const parts = [];
+      if (taxiAudioBlob) {
+        const b64 = await blobToBase64(taxiAudioBlob);
+        parts.push({ inline_data: { mime_type: "audio/webm", data: b64 } });
+      }
+      parts.push({ text: "PASSAGERARENS DATA FRÅN BAKSÄTES-TUREN:\n" + JSON.stringify(taxiSessionLog, null, 2) });
+
+      let resultObj = null;
+      const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+
+      for (let i = 0; i < models.length; i++) {
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: models[i],
+              payload: {
+                system_instruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: "user", parts: parts }],
+                generationConfig: { temperature: 0.8, maxOutputTokens: 2500, responseMimeType: "application/json" }
+              }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+            const clean = raw.replace(/^```json/i, "").replace(/^```/, "").replace(/```$/, "").trim();
+            resultObj = JSON.parse(clean);
+            break;
+          }
+        } catch (e) {}
+      }
+
+      if (!resultObj) {
+        const topColor = (taxiSessionLog.somaticChoices[0] && taxiSessionLog.somaticChoices[0].color) || "Rubin";
+        const topForm = (taxiSessionLog.somaticChoices[0] && taxiSessionLog.somaticChoices[0].form) || "Spiral";
+        resultObj = {
+          svgArtwork: '<svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect width="500" height="320" fill="url(#g1)"/><circle cx="250" cy="155" r="95" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="3"/><path d="M40 220 C140 120, 260 280, 460 140" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><circle cx="250" cy="155" r="28" fill="#10b981" opacity="0.8"/></svg>',
+          artCaption: "En komposition av djup nattrymd, varma impulser och rytmiska vågor inspirerad av din berättelse och ditt val av " + topColor + " & " + topForm + ".",
+          archetypeTitle: "Den Magnetiska Rorsmannen med Vaken Puls",
+          roleplayInsight: "När nattfärjan slocknade tvekade du inte att ta kommandot, men du vägrade låta paniken gå ut över din integritet.",
+          attractionAndArtInsight: "Dina 360°-svep och ditt val av " + topColor + " + " + topForm + " visar ett nervsystem som dras till äkta intensitet snarare än tillrättalagd yta.",
+          dreamMatch: "Du klickar bäst med någon som har både skarp humor, eget driv och modet att möta dig rakt utan fasader."
+        };
+      }
+
+      renderTaxiFinalResult(resultObj);
+      btn.disabled = false;
+      progEl.style.display = "none";
+      goToStage(6);
+    }
+    window.runTaxiArtAndProfile = runTaxiArtAndProfile;
+
+    function renderTaxiFinalResult(res) {
+      const artSlot = document.getElementById("taxi-artwork-slot");
+      if (res.svgArtwork && res.svgArtwork.indexOf("<svg") !== -1) {
+        artSlot.innerHTML = res.svgArtwork;
+        const s = artSlot.querySelector("svg");
+        if (s) { s.style.width = "100%"; s.style.height = "auto"; s.style.display = "block"; }
+      }
+      document.getElementById("taxi-artwork-caption").textContent = res.artCaption || "";
+
+      const out = document.getElementById("taxi-profile-output");
+      out.innerHTML =
+        '<div class="profile-card-sec" style="border-left-color:#f59e0b;">' +
+          '<div style="font-size:0.74rem; color:#fde68a; font-weight:800; text-transform:uppercase;">🧭 Din Baksätes-Arketyp</div>' +
+          '<div style="font-size:1.12rem; font-weight:800; color:#fff; margin-top:2px;">' + (res.archetypeTitle || "") + '</div>' +
+        '</div>' +
+        '<div class="profile-card-sec" style="border-left-color:#38bdf8;">' +
+          '<strong style="color:#7dd3fc; font-size:0.86rem; display:block; margin-bottom:3px;">🎭 Hur du agerar under press (Rollspelet)</strong>' +
+          '<div style="font-size:0.9rem; color:#e2e8f0;">' + (res.roleplayInsight || "") + '</div>' +
+        '</div>' +
+        '<div class="profile-card-sec" style="border-left-color:#10b981;">' +
+          '<strong style="color:#6ee7b7; font-size:0.86rem; display:block; margin-bottom:3px;">🔥 Attraktion, Musikpuls &amp; Konstprojektion</strong>' +
+          '<div style="font-size:0.9rem; color:#e2e8f0;">' + (res.attractionAndArtInsight || "") + '</div>' +
+        '</div>' +
+        '<div class="profile-card-sec" style="border-left-color:#ec4899;">' +
+          '<strong style="color:#f9a8d4; font-size:0.86rem; display:block; margin-bottom:3px;">💞 Din Matchnings-Gnista</strong>' +
+          '<div style="font-size:0.9rem; color:#e2e8f0;">' + (res.dreamMatch || "") + '</div>' +
+        '</div>';
+
+      taxiSessionLog.shareSummaryText =
+        "🚕 Jag provade precis Relationspilotens 3-minuters Baksätes-Express i taxin!\n\n" +
+        "🧭 Min Arketyp: " + (res.archetypeTitle || "") + "\n" +
+        "🎭 Under press: " + (res.roleplayInsight || "") + "\n" +
+        "🔥 Attraktion & puls: " + (res.attractionAndArtInsight || "") + "\n" +
+        "💞 Matchnings-gnista: " + (res.dreamMatch || "") + "\n\n" +
+        "Prova hela Relationspiloten (eller skicka till någon du är nyfiken på) här:\n" + FULL_APP_URL;
+    }
+
+    // =========================================================================
+    // DELA / SKICKA RESULTATET + LÄNKEN TILL SIG SJÄLV ELLER EN VÄN
+    // =========================================================================
+    function nativeShareTaxiResult() {
+      rpThumbFx.haptic(10);
+      const txt = taxiSessionLog.shareSummaryText || ("Prova Relationspiloten: " + FULL_APP_URL);
+      if (navigator.share) {
+        navigator.share({
+          title: "Min Baksätes-Profil i Relationspiloten",
+          text: txt,
+          url: FULL_APP_URL
+        }).catch(() => {});
+      } else {
+        copyTaxiResultAndLink();
+      }
+    }
+    window.nativeShareTaxiResult = nativeShareTaxiResult;
+
+    function copyTaxiResultAndLink() {
+      rpThumbFx.haptic(10);
+      const txt = taxiSessionLog.shareSummaryText || ("Prova Relationspiloten: " + FULL_APP_URL);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          alert("✅ Din profiltext + länken till Relationspiloten är kopierad! Klistra in i SMS, WhatsApp eller anteckningar.");
+        });
+      } else {
+        alert("Kopiera länken ur rutan ovan!");
+      }
+    }
+    window.copyTaxiResultAndLink = copyTaxiResultAndLink;
+
+    function smsTaxiResult() {
+      rpThumbFx.haptic(10);
+      const txt = encodeURIComponent(taxiSessionLog.shareSummaryText || ("Prova Relationspiloten: " + FULL_APP_URL));
+      window.location.href = "sms:?&body=" + txt;
+    }
+    window.smsTaxiResult = smsTaxiResult;
+
+    function emailTaxiResult() {
+      rpThumbFx.haptic(10);
+      const subj = encodeURIComponent("Min Baksätes-Profil i Relationspiloten 🧭");
+      const body = encodeURIComponent(taxiSessionLog.shareSummaryText || ("Prova Relationspiloten: " + FULL_APP_URL));
+      window.location.href = "mailto:?subject=" + subj + "&body=" + body;
+    }
+    window.emailTaxiResult = emailTaxiResult;
+
+    function restartTaxiExpress() {
+      rpThumbFx.haptic(12);
+      seismoLoops = 0; seismoWaves = 0; seismoZigzags = 0;
+      seismoWarmCount = 0; seismoTotalCount = 0; seismoHeightSum = 0;
+      seismoSec = 0; seismoTrail = [];
+      document.getElementById("taxi-voice-text").value = "";
+      document.getElementById("taxi-voice-status").textContent = "";
+      goToStage(0);
+    }
+    window.restartTaxiExpress = restartTaxiExpress;
+  </script>
+</body>
+</html>
